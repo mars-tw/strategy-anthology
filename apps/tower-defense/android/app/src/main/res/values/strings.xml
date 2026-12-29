@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">無盡塔防</string>
+    <string name="title_activity_main">無盡塔防</string>
+    <string name="package_name">tw.mars.towerdefense</string>
+    <string name="custom_url_scheme">tw.mars.towerdefense</string>
+</resources>

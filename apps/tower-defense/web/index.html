@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head><script src="native-host.js"></script><script src="tower-reward-ads.js"></script>
+<link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="favicon.ico">
+
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="description" content="召喚元素高塔與神話英靈守護女神，迎戰每一局都不一樣的妖魔浪潮。" />
+<meta property="og:title" content="無盡塔防 ENDLESS SANCTUM" />
+<meta property="og:description" content="召喚元素高塔與英靈守護神火祭壇，迎戰永無止境的妖魔浪潮。" />
+<meta property="og:url" content="https://mars-tw.github.io/tower-defense-skill/" />
+<meta property="og:image" content="https://mars-tw.github.io/tower-defense-skill/assets/cover.png" />
+<meta property="og:image:alt" content="無盡塔防遊戲封面" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="zh_TW" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="無盡塔防 ENDLESS SANCTUM" />
+<meta name="twitter:description" content="召喚元素高塔與英靈守護神火祭壇，迎戰永無止境的妖魔浪潮。" />
+<meta name="twitter:image" content="https://mars-tw.github.io/tower-defense-skill/assets/cover.png" />
+<link rel="canonical" href="https://mars-tw.github.io/tower-defense-skill/" />
+<title>無盡塔防 · Endless Tower Defense</title>
+<meta name="theme-color" content="#16241b" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="無盡塔防" />
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon-180.png" />
+
+<!-- R72：39 KiB 真 low banner 保底先於 gameplay 貼圖排隊；high/med 仍按選擇時載入。 -->
+
+<style>
+  /* ===== 設計系統：surface 色階 + 統一陰影/描邊（V1 視覺優化）===== */
+  :root {
+    --surface-0: #140f1d;   /* 頁面底 */
+    --surface-1: #1c1822;   /* 卡片/HUD */
+    --surface-2: #262030;   /* hover */
+    --surface-3: #3a2a50;   /* active */
+    --border-soft: rgba(255,255,255,.07);
+    --border-hi: rgba(255,255,255,.12);
+    --ink: #f3efe6; --ink-dim: #c3b6a4; --ink-meta: #a4967f;
+    --accent: #b58c4a; --gold: #facc15; --hp: #f87171; --info: #eecd8b; --epic: #c084fc;
+    --shadow-card: inset 0 1px 0 rgba(255,255,255,.05), 0 4px 12px rgba(0,0,0,.35);
+    --shadow-pop: 0 6px 20px rgba(0,0,0,.45);
+    --space: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  button:focus-visible, a:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+    outline: 3px solid var(--info); outline-offset: 3px;
+    box-shadow: 0 0 0 4px rgba(238,205,139,.18);
+  }
+  body {
+    font-family: "Segoe UI", "Microsoft JhengHei", system-ui, sans-serif;
+    background: radial-gradient(ellipse at 50% 0%, #1f1929, var(--surface-0));
+    color: var(--ink); height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column;
+    align-items: center; user-select: none;
+    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+      max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    gap: 8px;
+  }
+  h1 { font-size: 22px; letter-spacing: 2px; font-weight: 900; color: var(--accent);
+    text-shadow: 0 0 18px rgba(181,140,74,.45), 0 2px 4px rgba(0,0,0,.6); }
+  @keyframes dangerBlink { 0%,100%{color:var(--hp);transform:scale(1)} 50%{color:#fff;transform:scale(1.12);text-shadow:0 0 12px var(--hp)} }
+  @keyframes hudGain { 0%{transform:scale(1)} 42%{transform:translateY(-3px) scale(1.34);filter:brightness(1.6)} 100%{transform:scale(1)} }
+  @keyframes hudLoss { 0%{transform:scale(1)} 30%{transform:translateX(-3px) scale(1.24);filter:brightness(1.7)} 55%{transform:translateX(3px) scale(.94)} 100%{transform:scale(1)} }
+    @keyframes screenShake { 0%,100%{transform:translate(0,0)} 20%{transform:translate(-5px,3px)} 40%{transform:translate(5px,-3px)} 60%{transform:translate(-4px,-2px)} 80%{transform:translate(4px,2px)} }
+  /* 側欄 */
+  .panel { width: 216px; display: flex; flex-direction: column; gap: var(--space); }
+  .panel h3 { font-size: 13px; font-weight: 800; color: var(--ink-dim); margin: 4px 0 2px;
+    letter-spacing: .4px; text-transform: none; }
+  button[data-hotkey] { position: relative; padding-right: 30px; }
+  button[data-hotkey]::after {
+    content: attr(data-hotkey); position: absolute; top: 4px; right: 5px; min-width: 17px;
+    padding: 1px 4px; border-radius: 5px; background: rgba(10,9,12,.58);
+    border: 1px solid rgba(255,255,255,.18); color: rgba(243,239,230,.86);
+    font-size: 9px; line-height: 1.25; font-weight: 900; text-align: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,.28); pointer-events: none;
+  }
+  /* 元素 chip（D3 克制可見化）*/
+  .elem-chip { display: inline-block; font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 6px;
+    vertical-align: middle; white-space: nowrap; }
+  button.act { flex: 1; padding: 11px; border: none; border-radius: 11px; font-weight: 800;
+    font-size: 14px; cursor: pointer; font-family: inherit; min-height: 44px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.3); transition: filter .1s, transform .1s; }
+  button.act:active { transform: translateY(1px); filter: brightness(.95); }
+  .start { background: linear-gradient(180deg,#b58c4a,#8d6d3a); color: #06210f; }
+  .start:disabled { filter: grayscale(1) brightness(.6); cursor: not-allowed; }
+  .speed { background: var(--surface-2); color: var(--ink); }
+  .speed.on { background: var(--gold); color: #1a1206; }
+  .ico { display: inline-block; width: 1.5em; height: 1.5em; margin: -.28em .3em -.28em 0; vertical-align: baseline;
+    object-fit: contain; image-rendering: auto; pointer-events: none; flex: none; }
+  .ico-tower.asset-ico { width: 26px; height: 26px; flex: 0 0 26px; }
+  .ico-tower.asset-ico img { width: 26px; height: 26px; max-width: none; object-fit: contain; transform: translateY(-16%) scale(1.5); filter: brightness(1.7) saturate(1.2); }
+  .gacha-btn { position: relative; width: 100%;
+    display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .drawer-body :is(.gacha-btn,.board-btn,.codex-btn,.tutorial-btn,.install-btn) { min-height: 52px; font-size: 16px; font-weight: 800; letter-spacing: .06em;
+    color: #ffefc4; background: linear-gradient(#453363,#26193d 88%); border: 1px solid #bd975e;
+    box-shadow: inset 0 1px #ffffff26, inset 0 0 0 2px #1b112b, inset 0 -3px #160f23; text-shadow: 0 1px 2px #0c0812; }
+  .drawer-body :is(.gacha-btn,.board-btn,.codex-btn,.tutorial-btn,.install-btn) .ico { width: 34px; height: 34px; margin: 0; filter: drop-shadow(0 2px 2px #0f0a1799); }
+  .drawer-body .gacha-btn { color: #43250a; text-shadow: 0 1px #ffeb9b; border-color: #ffe9a4;
+    background: linear-gradient(#ffeaa6,#e9a545 92%); box-shadow: inset 0 2px #fff6d3ad, inset 0 -3px #a66522; }
+  .gacha-btn:disabled { filter: grayscale(.5) brightness(.7); cursor: not-allowed; }
+  .gacha-meta { font-size: 11px; color: var(--ink-dim); text-align: center; margin-top: -4px; }
+  .next-wave-card, .mission-panel, .enemy-info, .affix-card {
+    background: rgba(255,255,255,.045); border: 1px solid var(--border-soft); border-radius: 11px;
+    padding: 9px 10px; box-shadow: var(--shadow-card); font-size: 12px; line-height: 1.4;
+  }
+  .next-wave-card .nw-title, .mission-panel .mission-title, .enemy-info .enemy-title, .affix-card .affix-title { font-weight: 900; color: var(--gold); margin-bottom: 5px; }
+  .next-wave-card .nw-meta, .mission-progress, .affix-card .affix-desc, .affix-card .affix-impact { color: var(--ink-dim); font-size: 11px; }
+  /* R75 B-02：波次預告詞（≤40 波顯示於情報卡；>40 僅入戰報 log）。 */
+  .next-wave-card .nw-herald { margin-top: 5px; color: #fde68a; font-size: 11px; line-height: 1.45; }
+  .event-badge { display: inline-flex; align-items: center; gap: 3px; border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--event-color, #facc15) 70%, transparent);
+    background: color-mix(in srgb, var(--event-color, #facc15) 18%, transparent);
+    color: var(--event-color, #facc15); padding: 2px 7px; font-size: 10px; font-weight: 900; white-space: nowrap; }
+  .event-badge.boss { --event-color: #f87171; }
+  .affix-card.hidden { display: none; }
+  .affix-card { border-color: rgba(250,204,21,.28); background: rgba(250,204,21,.055); }
+  .affix-card .affix-impact { margin-top: 4px; color: #fde68a; font-weight: 700; line-height: 1.5; }
+  .affix-card .affix-impact b { display: inline-block; margin-right: 6px; color: var(--accent); }
+  .enemy-chip-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 7px; }
+  .enemy-chip-btn {
+    border: 1px solid var(--border-hi); border-radius: 999px; background: var(--surface-1); color: var(--ink);
+    padding: 5px 8px; font: inherit; font-size: 11px; font-weight: 800; cursor: pointer;
+  }
+  .enemy-chip-btn:hover, .enemy-chip-btn.active { border-color: var(--accent); background: var(--surface-2); }
+  .enemy-info.hidden { display: none; }
+  .enemy-info .enemy-stats { color: var(--ink); font-size: 12px; }
+  .enemy-info .enemy-trait { color: var(--ink-dim); font-size: 11px; margin-top: 3px; }
+  .enemy-info .enemy-counter { color: #fde68a; font-size: 11px; margin-top: 3px; font-weight: 800; }
+  .tower-rec-row { margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--border-soft); }
+  .tower-rec-title { color: var(--gold); font-size: 11px; font-weight: 900; margin-bottom: 5px; }
+  .tower-rec-list { display: flex; gap: 5px; flex-wrap: wrap; }
+  .tower-rec-chip, .enemy-chip-btn { display: inline-flex; align-items: center; gap: 5px; }
+  .tower-rec-chip .ico, .enemy-chip-btn .ico { width: 26px; height: 26px; margin: 0; }
+  .tower-rec-chip { border: 1px solid rgba(238,205,139,.24); border-radius: 999px; padding: 4px 7px;
+    background: rgba(238,205,139,.08); color: var(--ink); font-size: 11px; font-weight: 900; }
+  .tower-rec-reason { margin-top: 5px; color: var(--ink-dim); font-size: 10px; line-height: 1.35; }
+  .advisor-row { margin-top: 8px; border: 1px solid rgba(181,140,74,.22); border-radius: 9px;
+    background: rgba(181,140,74,.055); overflow: hidden; }
+  .advisor-head { display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 6px 7px; color: var(--accent); font-size: 11px; font-weight: 900; }
+  .advisor-tools { display: flex; gap: 4px; }
+  /* R75：收合/關閉徽章原 32×22 是觸控黑洞（menuscan P1），命中區拉到 ≥44px。 */
+  .advisor-tools button { border: 1px solid var(--border-soft); border-radius: 9px; background: var(--surface-1);
+    color: var(--ink-dim); min-width: 44px; min-height: 44px; padding: 3px 8px;
+    font: inherit; font-size: 11px; font-weight: 900; cursor: pointer; }
+  .advisor-mode { display: flex; gap: 4px; padding: 0 7px 6px; }
+  .advisor-mode button { flex: 1; border: 1px solid rgba(181,140,74,.18); border-radius: 7px;
+    background: rgba(20,15,29,.72); color: var(--ink-dim); padding: 4px 5px; min-height: 36px;
+    font: inherit; font-size: 10px; font-weight: 900; cursor: pointer; }
+  .advisor-mode button.active { background: rgba(239,184,57,.18); color: var(--accent); }
+  .advisor-actions { display: grid; gap: 4px; padding: 0 7px 7px; }
+  .advisor-row.collapsed .advisor-actions { display: none; }
+  .advisor-action { display: grid; gap: 2px; font-size: 11px; line-height: 1.35; text-align: left;
+    border: 1px solid rgba(255,255,255,.07); border-radius: 8px; background: rgba(255,255,255,.035);
+    padding: 6px; color: inherit; font: inherit; cursor: pointer; }
+  .advisor-action:hover { border-color: rgba(181,140,74,.35); background: rgba(181,140,74,.08); }
+  .advisor-action b { color: var(--ink); }
+  .advisor-action span { color: var(--ink-dim); }
+  .advisor-action.static { cursor: default; }
+  .advisor-restore { margin-top: 8px; width: 100%; border: 1px solid rgba(181,140,74,.28);
+    border-radius: 9px; background: rgba(181,140,74,.08); color: var(--accent);
+    padding: 7px 8px; font: inherit; font-size: 11px; font-weight: 900; cursor: pointer; }
+  .wave-warning { display: none; border: 1px solid rgba(250,204,21,.32); border-radius: 10px;
+    background: rgba(250,204,21,.10); color: #fde68a; padding: 8px 10px; font-size: 12px;
+    font-weight: 900; line-height: 1.35; }
+  .wave-warning.show { display: block; }
+  .mission-list { display: grid; gap: 5px; margin-top: 7px; }
+  .m-mark { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #6f8596; background: #0b1a2c; }
+  .m-mark.done { border: 0; background: none; }
+  .m-mark .ico { width: 24px; height: 24px; margin: 0; display: block; }
+  .mission-row { display: grid; grid-template-columns: 24px 1fr auto; gap: 6px; align-items: center;
+    padding: 6px; border-radius: 8px; background: rgba(255,255,255,.035); }
+  .mission-row.claimed { opacity: .78; }
+  .mission-row .m-name { font-weight: 900; color: var(--ink); }
+  .mission-row .m-desc { color: var(--ink-meta); font-size: 10px; }
+  .mission-row .m-reward { color: var(--gold); font-weight: 900; white-space: nowrap; }
+  .mission-toast { position: fixed; left: 50%; top: 84px; transform: translateX(-50%);
+    background: linear-gradient(180deg,#fde047,#f59e0b); color: #2a1704; border-radius: 14px;
+    padding: 10px 16px; font-weight: 900; box-shadow: var(--shadow-pop); z-index: 130;
+    animation: missionToast 1.8s ease forwards; pointer-events: none; text-align: center; }
+  .bond-toast { position: fixed; left: 50%; top: 132px; transform: translateX(-50%);
+    background: linear-gradient(180deg,#c084fc,#7c3aed); color: #fff; border-radius: 14px;
+    padding: 10px 16px; font-weight: 900; box-shadow: var(--shadow-pop); z-index: 130;
+    animation: missionToast 2s ease forwards; pointer-events: none; text-align: center; }
+  .recovery-toast { position: fixed; left: 50%; top: 184px; transform: translateX(-50%);
+    max-width: min(440px, 92vw); background: linear-gradient(180deg,#eecd8b,#593a8f); color: #0f0a17;
+    border-radius: 14px; padding: 10px 16px; font-weight: 900; box-shadow: var(--shadow-pop);
+    z-index: 140; text-align: center; }
+  .pwa-update-toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 10px; max-width: min(520px, 94vw);
+    background: linear-gradient(180deg,#fef3c7,#facc15); color: #271704; border-radius: 14px;
+    padding: 10px 12px; font-size: 13px; font-weight: 900; box-shadow: var(--shadow-pop); z-index: 145; }
+  .pwa-update-toast button { border: none; border-radius: 10px; background: #06210f; color: #eecc87;
+    padding: 8px 12px; font: inherit; font-weight: 900; cursor: pointer; }
+  @keyframes missionToast { 0%{opacity:0;transform:translate(-50%,-12px)} 15%,75%{opacity:1;transform:translate(-50%,0)} 100%{opacity:0;transform:translate(-50%,-8px)} }
+  #heroRoster { display: flex; flex-direction: column; gap: 6px; }
+  .hero-card { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 10px;
+    background: var(--surface-1); border: 1px solid var(--hr-color,var(--border-soft));
+    box-shadow: var(--shadow-card); cursor: pointer; transition: all .12s; min-height: 44px; }
+  .hero-card:hover { background: var(--surface-2); transform: translateX(2px); box-shadow: var(--shadow-card), 0 0 10px var(--hr-glow); }
+  .hero-card:active { transform: translateY(1px); }
+  .hero-card.deployed { opacity: .78; cursor: pointer; }
+  .hero-card .hico { font-size: 21px; width: 34px; height: 34px; flex: 0 0 34px; display: flex;
+    align-items: center; justify-content: center; text-align: center; filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
+  .hero-card .hico img { max-width: 34px; max-height: 34px; object-fit: contain; display: block; }
+  .hero-card .hinfo { flex: 1; font-size: 12px; }
+  .hero-card .hname { font-weight: 800; color: var(--hr-color,var(--ink)); }
+  .hero-card .hbond { color: var(--gold); font-size: 10px; font-weight: 900; white-space: nowrap; }
+  .hero-card .hmeta { font-size: 11px; color: var(--ink-meta); line-height: 1.3; }
+  .hero-card .hdeploy { border: 1px solid rgba(181,140,74,.32); background: rgba(181,140,74,.08);
+    color: var(--accent); border-radius: 8px; padding: 6px 7px; font-size: 11px; font-weight: 900;
+    font-family: inherit; cursor: pointer; white-space: nowrap; }
+  .deployed-heroes { display: flex; flex-direction: column; gap: 6px; }
+  .deployed-empty { padding: 7px 8px; color: var(--ink-meta); font-size: 11px;
+    border-radius: 8px; background: rgba(255,255,255,.025); }
+  .deployed-hero-slot { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px;
+    padding: 8px; border-radius: 10px; border: 1px solid var(--border-soft); background: var(--surface-1);
+    color: var(--ink); cursor: pointer; text-align: left; font-family: inherit; box-shadow: var(--shadow-card); }
+  .deployed-hero-slot:hover, .deployed-hero-slot.active { border-color: var(--gold); background: var(--surface-2); }
+  .deployed-hero-slot.guarded { border-color: rgba(181,140,74,.65); }
+  .dh-avatar { width: 34px; height: 34px; flex: 0 0 34px; display: flex; align-items: center; justify-content: center; font-size: 21px; }
+  .dh-avatar img { max-width: 34px; max-height: 34px; object-fit: contain; display: block; }
+  .dh-body { flex: 1; min-width: 0; display: grid; gap: 4px; }
+  .dh-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+  .dh-top b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dh-top em { color: var(--gold); font-style: normal; font-size: 11px; font-weight: 900; white-space: nowrap; }
+  .dh-status { color: var(--ink-meta); font-size: 10px; font-weight: 800; } .sell { background: linear-gradient(180deg,#f87171,#dc2626); color: #fff; }
+  #log { width: min(960px, 96vw); min-height: 44px; max-height: 58px; overflow: hidden; font-size: 12px; color: var(--ink-meta);
+    text-align: center; line-height: 1.5; padding: 4px; cursor: pointer; }
+  #log.expanded { max-height: min(48vh, 360px); overflow-y: auto; background: rgba(10,9,12,.72);
+    border: 1px solid var(--border-soft); border-radius: 10px; }
+  #log .bad { color: var(--hp); font-weight: 700; }
+  /* R75：橫向矮視口（844×390）結算內容高於視口——改為可捲容器；置中改用 ::before/::after
+     auto margin（內容溢出時 margin 歸零、從頂部開捲，不再像 justify-content:center 上下雙向裁切）。
+     z-index 提到抽屜浮層（64）之上，結算時不被固定抽屜蓋住。 */
+  .overlay { position: fixed; inset: 0; background: rgba(10,9,11,.92); display: none;
+    flex-direction: column; align-items: center; gap: 16px; z-index: 70;
+    overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+      max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+  .overlay::before, .overlay::after { content: ""; flex: 0 0 auto; }
+  .overlay::before { margin-top: auto; }
+  .overlay::after { margin-bottom: auto; }
+  .overlay > * { flex: 0 0 auto; }
+  .overlay.show { display: flex; }
+  .overlay h2 { font-size: 40px; color: #f87171; }
+  .overlay .res { font-size: 20px; color: #facc15; }
+  .meta-result { display: flex; flex-direction: column; gap: 6px; align-items: center; font-size: 15px; color: var(--ink); }
+  .meta-result .record { font-size: 22px; font-weight: 900; color: #fde047; text-shadow: 0 0 16px #f59e0b; }
+  .meta-result .meta-sub { font-size: 12px; color: var(--ink-dim); }
+  .meta-result .diff-tag { font-size: 15px; font-weight: 800; }
+  .meta-result .hook { font-size: 13px; color: var(--ink-dim); margin-top: 4px; }
+  .meta-result .hook b { color: var(--gold); }
+  .meta-result .share-row { display: flex; gap: 8px; margin-top: 6px; }
+  .hero-growth { display: grid; gap: 3px; padding: 8px 10px; border-radius: 10px;
+    background: rgba(181,140,74,.08); border: 1px solid rgba(181,140,74,.22); font-size: 12px; }
+  .hero-growth .hg-title { color: var(--accent); font-weight: 900; }
+  .run-review { display: grid; gap: 4px; padding: 8px 10px; border-radius: 10px;
+    background: rgba(238,205,139,.07); border: 1px solid rgba(238,205,139,.22);
+    color: var(--ink-dim); font-size: 12px; text-align: left; }
+  .run-review .rr-title { color: var(--info); font-weight: 900; }
+  .run-review b { color: var(--ink); }
+  .share-btn { background: var(--surface-2); color: var(--ink); border: 1px solid var(--border-hi);
+    padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
+    text-decoration: none; transition: all .12s; }
+  .share-btn:hover { background: var(--surface-3); border-color: var(--accent); }
+  .overlay button { background: #b58c4a; color: #06210f; border: none; padding: 12px 32px;
+    border-radius: 24px; font-size: 16px; font-weight: 800; cursor: pointer; }
+  .overlay .death-cta { background: linear-gradient(180deg,#fde047,#f59e0b); color: #2a1704;
+    border-radius: 16px; min-width: 240px; }
+  .overlay .secondary-cta { background: var(--surface-2); color: var(--ink); border: 1px solid var(--border-hi); }
+  /* ===== 抽卡盲盒動畫 ===== */
+  .gacha-overlay { position: fixed; inset: 0; background: rgba(8,6,10,.92); display: none;
+    align-items: center; justify-content: center; z-index: 100; overflow: hidden; }
+  .gacha-overlay.show { display: flex; }
+  .gacha-stage { position: relative; text-align: center; }
+  /* 寶箱 */
+  .chest { cursor: pointer; transition: transform .2s; animation: chestFloat 2s ease-in-out infinite; }
+  .chest:hover { transform: scale(1.08); }
+  .chest.opening { animation: chestShake .5s ease, chestPop .4s ease .5s forwards; }
+  .chest.hidden { display: none; }
+  .chest-body { width: 150px; filter: drop-shadow(0 0 30px gold); }
+  .chest-body img { display: block; width: 100%; }
+  .chest-lid { display: none; }
+  .chest-hint { color: #fde047; font-weight: 700; margin-top: 8px; letter-spacing: 2px; }
+  /* 揭示 */
+  .reveal { display: none; flex-direction: column; align-items: center; gap: 10px; }
+  .reveal.show { display: flex; }
+  .reveal-beam { position: absolute; left: 50%; top: 50%; width: 300px; height: 300px;
+    transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, var(--rev-glow, gold), transparent 70%);
+    animation: beamPulse 1.5s ease infinite; }
+  .reveal-hero { font-size: 120px; position: relative; z-index: 2;
+    filter: drop-shadow(0 0 20px var(--rev-color, gold)); animation: heroRise .6s ease; }
+  .reveal-hero img { width: 160px; height: 160px; object-fit: contain; }
+  .reveal-name { font-size: 28px; font-weight: 900; color: var(--rev-color, #fff);
+    text-shadow: 0 0 16px var(--rev-glow); z-index: 2; position: relative; }
+  .reveal-rarity { font-size: 18px; font-weight: 800; color: var(--rev-color); letter-spacing: 3px; z-index: 2; position: relative; }
+  /* R75：抽卡回饋——揭示畫面加英雄稱號台詞，讓抽到誰「有人設」。 */
+  .reveal-quote { max-width: min(320px, 84vw); color: var(--ink); font-size: 14px; line-height: 1.55;
+    text-align: center; z-index: 2; position: relative; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+  .reveal-quote:empty { display: none; }
+  .reveal-ok { background: linear-gradient(180deg,#b58c4a,#8d6d3a); color: #06210f; border: none;
+    padding: 12px 36px; border-radius: 24px; font-size: 16px; font-weight: 800; cursor: pointer;
+    z-index: 2; position: relative; margin-top: 8px; }
+  /* ===== 英雄詳情 ===== */
+  .hero-detail-overlay { position: fixed; inset: 0; background: rgba(8,6,10,.88); display: none;
+    align-items: center; justify-content: center; z-index: 108; padding: 14px; }
+  .hero-detail-overlay.show { display: flex; }
+  .hero-detail-card { width: min(520px, 94vw); max-height: 90vh; overflow: auto;
+    background: linear-gradient(180deg, var(--surface-1), var(--surface-0));
+    border: 1px solid var(--border-hi); border-radius: 18px; box-shadow: var(--shadow-pop);
+    padding: 18px; position: relative; }
+  .hero-detail-close { position: absolute; top: 10px; right: 10px; width: 38px; height: 38px;
+    border: 1px solid var(--border-hi); border-radius: 10px; background: var(--surface-2);
+    color: var(--ink); font-size: 20px; font-weight: 900; cursor: pointer; }
+  .hd-title { display: flex; align-items: center; gap: 10px; padding-right: 44px;
+    color: var(--gold); font-size: 20px; font-weight: 900; }
+  .hd-title img { width: 44px; height: 44px; object-fit: contain; }
+  .hd-sub { color: var(--ink-dim); font-size: 13px; margin: 8px 0 12px; line-height: 1.45; }
+  .hd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .hd-grid > div, .hd-run, .hd-node { background: rgba(255,255,255,.045); border: 1px solid var(--border-soft);
+    border-radius: 10px; padding: 10px; font-size: 12px; line-height: 1.45; }
+  .hd-grid b, .hd-run b { display: block; color: var(--ink-dim); font-size: 11px; margin-bottom: 4px; }
+  .hd-grid span, .hd-run span { color: var(--ink); font-weight: 800; }
+  .hd-progress-head { display: flex; justify-content: space-between; margin: 12px 2px 5px;
+    color: var(--ink-dim); font-size: 11px; font-weight: 900; }
+  .hd-progress { height: 10px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
+  .hd-progress span { display: block; height: 100%; background: linear-gradient(90deg,#facc15,#b58c4a); }
+  .hd-node { margin-top: 8px; color: #fde68a; font-weight: 900; }
+  .hd-lore { display: grid; gap: 5px; margin-top: 8px; border: 1px solid rgba(192,132,252,.24);
+    border-radius: 10px; background: rgba(192,132,252,.07); padding: 10px; font-size: 12px; line-height: 1.5; }
+  .hd-lore b { color: #e9d5ff; }
+  .hd-lore span { color: var(--ink); }
+  .hd-lore em { color: #fde68a; font-style: normal; font-weight: 900; }
+  .hd-run { margin-top: 8px; }
+  .hd-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
+  .hd-actions button { border: none; border-radius: 12px; padding: 10px 16px; min-width: 110px;
+    background: linear-gradient(180deg,#b58c4a,#8d6d3a); color: #06210f; font: inherit; font-weight: 900; cursor: pointer; }
+  .hd-actions button:disabled { background: var(--surface-2); color: var(--ink-meta); cursor: default; }
+  /* ===== 排行榜 / 成就 ===== */
+  .progress-overlay { position: fixed; inset: 0; background: rgba(8,6,10,.93); display: none;
+    align-items: center; justify-content: center; z-index: 105; padding: 14px; }
+  .progress-overlay.show { display: flex; }
+  .progress-card { width: min(900px, 96vw); max-height: min(720px, 92vh); overflow: hidden;
+    background: linear-gradient(180deg, var(--surface-1), var(--surface-0));
+    border: 1px solid var(--border-hi); border-radius: 18px; box-shadow: var(--shadow-pop);
+    display: flex; flex-direction: column; }
+  .progress-head { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 16px 18px; border-bottom: 1px solid var(--border-soft); }
+  .progress-head h2 { font-size: 22px; color: var(--gold); }
+  .progress-close { width: 42px; height: 42px; border: 1px solid var(--border-hi); border-radius: 12px;
+    background: var(--surface-2); color: var(--ink); font-size: 20px; font-weight: 900; cursor: pointer; }
+  .progress-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 14px; padding: 14px;
+    overflow: auto; }
+  .progress-section h3 { font-size: 14px; color: var(--ink-dim); margin-bottom: 8px; }
+  .progress-tabs { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+  .progress-tab { border: 1px solid var(--border-soft); background: var(--surface-1); color: var(--ink);
+    border-radius: 10px; padding: 8px 10px; font-size: 12px; font-weight: 800; cursor: pointer; }
+  .progress-tab.active { color: #513215; background: var(--accent); border-color: var(--accent); }
+  .run-progress { margin: 12px 14px 0; display: grid; gap: 7px; grid-template-columns: repeat(3, 1fr); }
+  .run-progress .rp-card { background: rgba(255,255,255,.045); border: 1px solid var(--border-soft);
+    border-radius: 12px; padding: 9px 10px; font-size: 12px; line-height: 1.35; }
+  .run-progress .rp-label { color: var(--ink-meta); font-size: 11px; }
+  .run-progress .rp-value { color: var(--ink); font-weight: 900; }
+  .board-list { display: flex; flex-direction: column; gap: 6px; list-style: none; }
+  .board-row { display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; align-items: center;
+    background: rgba(255,255,255,.04); border: 1px solid var(--border-soft); border-radius: 10px; padding: 9px 10px; }
+  .board-rank { font-weight: 900; color: var(--gold); text-align: center; }
+  .board-main { font-size: 13px; line-height: 1.35; }
+  .board-main b { color: var(--ink); }
+  .board-sub { font-size: 11px; color: var(--ink-meta); }
+  .board-date { font-size: 11px; color: var(--ink-dim); white-space: nowrap; }
+  .empty-state { padding: 18px; border-radius: 12px; background: rgba(255,255,255,.04); color: var(--ink-dim);
+    text-align: center; font-size: 13px; }
+  .achievement-list { display: grid; gap: 7px; }
+  .achievement-row { display: grid; grid-template-columns: 30px 1fr auto; gap: 8px; align-items: center;
+    background: rgba(255,255,255,.04); border: 1px solid var(--border-soft); border-radius: 10px; padding: 9px 10px; }
+  .achievement-row.locked { opacity: .48; filter: grayscale(.35); }
+  .achievement-icon .ico { width: 30px; height: 30px; margin: 0; display: block; }
+  .achievement-name { font-size: 13px; font-weight: 900; color: var(--ink); }
+  .achievement-desc { font-size: 11px; color: var(--ink-dim); line-height: 1.35; }
+  .achievement-reward { color: var(--gold); font-weight: 900; font-size: 12px; white-space: nowrap; }
+  .unlock-list { display: grid; gap: 4px; color: var(--gold); font-size: 13px; }
+  .rank-line { font-size: 15px; font-weight: 900; color: var(--info); }
+  /* ===== 神魔誌 ===== */
+  .codex-overlay { position: fixed; inset: 0; background: rgba(8,6,10,.93); display: none;
+    align-items: center; justify-content: center; z-index: 106; padding: 14px; }
+  .codex-overlay.show { display: flex; }
+  .codex-card { width: min(920px, 96vw); max-height: min(740px, 92vh); overflow: hidden;
+    background: linear-gradient(180deg, var(--surface-1), var(--surface-0));
+    border: 1px solid var(--border-hi); border-radius: 18px; box-shadow: var(--shadow-pop);
+    display: flex; flex-direction: column; }
+  .codex-head { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 16px 18px; border-bottom: 1px solid var(--border-soft); }
+  .codex-head h2 { font-size: 22px; color: #ffe2a2; }
+  /* 排行榜和神魔誌跟主城同一套深藍金框。 */
+  .codex-overlay, .progress-overlay { --surface-0: #191128; --surface-1: #2a1c43; --surface-2: #3a2957; --surface-3: #49346c;
+    --border-soft: #98763e66; --border-hi: #b58d58; --accent: #edca83; --ink-dim: #e0d5bf; --ink-meta: #c8ba9d; background: rgba(13,8,21,.93); }
+  .codex-close { width: 42px; height: 42px; border: 1px solid var(--border-hi); border-radius: 12px;
+    background: var(--surface-2); color: var(--ink); font-size: 20px; font-weight: 900; cursor: pointer; }
+  .codex-tabs { display: flex; gap: 7px; padding: 12px 14px 0; flex-wrap: wrap; }
+  .codex-tab { border: 1px solid var(--border-soft); background: var(--surface-1); color: var(--ink);
+    border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 900; cursor: pointer; }
+  .codex-tab.active { background: linear-gradient(#ffe49e,#dca14f); color: #3a230a; border-color: #fedc87; }
+  .codex-content { padding: 14px; overflow: auto; display: grid; gap: 10px; }
+  .codex-world { display: grid; gap: 10px; font-size: 14px; line-height: 1.7; color: var(--ink); }
+  .codex-world h3 { color: var(--gold); font-size: 18px; }
+  .oracle-card { display: grid; gap: 4px; border: 1px solid rgba(250,204,21,.24); border-radius: 12px;
+    background: rgba(250,204,21,.07); padding: 11px; }
+  .oracle-card b { color: var(--gold); }
+  .oracle-card span { color: #fde68a; font-weight: 800; }
+  .codex-list, .codex-hero-grid { display: grid; gap: 9px; }
+  .codex-entry, .codex-hero { border: 1px solid var(--border-soft); border-radius: 12px;
+    background: rgba(255,255,255,.04); padding: 11px; display: grid; gap: 8px; }
+  .codex-entry.locked, .codex-hero.locked { opacity: .55; filter: grayscale(.35); }
+  .codex-entry-head, .codex-hero-head { display: flex; align-items: center; gap: 10px; }
+  .codex-mark { flex: 0 0 34px; } .codex-mark .ico, .codex-avatar .ico { width: 34px; height: 34px; margin: 0; display: block; }
+  .codex-entry h3, .codex-hero h3 { color: var(--ink); font-size: 15px; margin: 0; }
+  .codex-entry p, .codex-hero p { color: var(--ink-dim); font-size: 12px; line-height: 1.55; }
+  .codex-entry blockquote { border-left: 3px solid #c79b57; padding-left: 9px; color: #ffe9bf;
+    font-size: 13px; line-height: 1.55; font-weight: 900; }
+  .new-dot, .codex-stage em { margin-left: auto; color: #fff; background: #ef4444; border-radius: 999px;
+    padding: 2px 6px; font-size: 9px; font-style: normal; font-weight: 900; white-space: nowrap; }
+  .codex-locked, .codex-next { color: #fde68a; font-weight: 900; }
+  .codex-avatar { width: 42px; height: 42px; flex: 0 0 42px; display: flex; align-items: center; justify-content: center;
+    border-radius: 10px; background: rgba(255,255,255,.05); color: #c084fc; font-size: 20px; }
+  .codex-avatar img { max-width: 40px; max-height: 40px; object-fit: contain; }
+  .codex-current { display: grid; gap: 4px; border: 1px solid rgba(192,132,252,.24); border-radius: 10px;
+    background: rgba(192,132,252,.07); padding: 9px; font-size: 12px; line-height: 1.55; }
+  .codex-current b { color: #e9d5ff; }
+  .codex-current span { color: var(--ink); }
+  .codex-stage-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .codex-stage { display: grid; gap: 4px; border: 1px solid rgba(255,255,255,.07); border-radius: 9px;
+    background: rgba(255,255,255,.035); padding: 8px; font-size: 11px; line-height: 1.45; }
+  .codex-stage.locked { opacity: .58; }
+  .codex-stage b { color: var(--gold); display: flex; align-items: center; gap: 5px; }
+  .codex-stage span { color: var(--ink-dim); }
+  .settings-overlay { position: fixed; inset: 0; background: rgba(8,6,10,.93); display: none;
+    align-items: center; justify-content: center; z-index: 108; padding: 14px; }
+  .settings-overlay.show { display: flex; }
+  .settings-card { width: min(560px, 96vw); max-height: min(720px, 92vh); overflow: auto;
+    background: linear-gradient(180deg, var(--surface-1), var(--surface-0));
+    border: 1px solid var(--border-hi); border-radius: 18px; box-shadow: var(--shadow-pop);
+    padding: 16px; display: grid; gap: 14px; }
+  .settings-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .settings-head h2 { color: var(--gold); font-size: 22px; }
+  .settings-close { width: 42px; height: 42px; border: 1px solid var(--border-hi); border-radius: 12px;
+    background: var(--surface-2); color: var(--ink); font-size: 20px; font-weight: 900; cursor: pointer; }
+  .settings-section { display: grid; gap: 8px; padding: 11px; border: 1px solid var(--border-soft);
+    border-radius: 12px; background: rgba(255,255,255,.04); font-size: 12px; line-height: 1.45; }
+  .settings-section h3 { color: var(--ink); font-size: 14px; margin: 0; }
+  .perf-segment, .save-actions, .text-size-segment, .update-actions, .juice-toggles { display: flex; gap: 6px; flex-wrap: wrap; }
+  .perf-segment button, .save-actions button, .text-size-segment button, .update-actions button { flex: 1; min-width: 120px; border: 1px solid var(--border-hi);
+    border-radius: 10px; background: var(--surface-2); color: var(--ink); padding: 9px 10px;
+    font: inherit; font-weight: 900; cursor: pointer; }
+  .perf-segment button.active, .text-size-segment button.active { background: var(--accent); color: #06210f; border-color: var(--accent); }
+  .juice-toggle { flex: 1; min-width: 160px; display: flex; align-items: center; gap: 9px;
+    border: 1px solid var(--border-hi); border-radius: 10px; background: var(--surface-2);
+    color: var(--ink); padding: 9px 10px; font-weight: 900; cursor: pointer; }
+  .juice-toggle input { width: 18px; height: 18px; accent-color: var(--accent); }
+  .juice-volume { display: grid; gap: 5px; color: var(--ink-dim); font-size: 12px; font-weight: 800; }
+  .juice-volume input { width: 100%; min-height: 32px; accent-color: var(--accent); }
+  .save-code { width: 100%; min-height: 96px; resize: vertical; border-radius: 10px;
+    border: 1px solid var(--border-hi); background: rgba(8,6,10,.8); color: var(--ink);
+    padding: 9px; font: 12px/1.45 ui-monospace, SFMono-Regular, Consolas, monospace; user-select: text; }
+  .settings-status { min-height: 18px; color: var(--ink-dim); font-size: 12px; }
+  .version-line { color: var(--ink-dim); font-size: 12px; }
+  body.text-size-small .panel, body.text-size-small .settings-card, body.text-size-small .progress-card,
+  body.text-size-small .hero-detail-card { font-size: 12px; }
+  body.text-size-medium .panel, body.text-size-medium .settings-card, body.text-size-medium .progress-card,
+  body.text-size-medium .hero-detail-card { font-size: 14px; }
+  body.text-size-large .panel, body.text-size-large .settings-card, body.text-size-large .progress-card,
+  body.text-size-large .hero-detail-card { font-size: 16px; }
+  body.text-size-large .next-wave-card, body.text-size-large .mission-panel,
+  body.text-size-large .enemy-info, body.text-size-large .affix-card { font-size: 14px; }
+  body.text-size-small .next-wave-card, body.text-size-small .mission-panel,
+  body.text-size-small .enemy-info, body.text-size-small .affix-card { font-size: 11px; }
+  @keyframes chestFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+  @keyframes chestShake { 0%,100%{transform:translateX(0) rotate(0)} 20%{transform:translateX(-8px) rotate(-4deg)} 40%{transform:translateX(8px) rotate(4deg)} 60%{transform:translateX(-6px) rotate(-3deg)} 80%{transform:translateX(6px) rotate(3deg)} }
+  @keyframes chestPop { to { transform: scale(1.8); opacity: 0; } }
+  @keyframes beamPulse { 0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.7} 50%{transform:translate(-50%,-50%) scale(1.2);opacity:1} }
+  @keyframes heroRise { 0%{transform:translateY(40px) scale(.5);opacity:0} 100%{transform:translateY(0) scale(1);opacity:1} }
+  /* ===== 首次遊玩引導（D3）===== */
+  .tutorial-overlay { position: fixed; inset: 0; background: #0a070f; display: none;
+    align-items: center; justify-content: center; z-index: 120; padding: 16px; }
+  .tutorial-overlay.show { display: flex; }
+  .tutorial-card { background: linear-gradient(180deg, var(--surface-1), var(--surface-0));
+    border: 1px solid var(--border-hi); border-radius: 18px; padding: 24px 28px; max-width: 520px;
+    box-shadow: var(--shadow-pop); }
+  .tutorial-card h2 { color: var(--accent); font-size: 24px; margin-bottom: 6px; text-align: center; }
+  .tutorial-progress { color: var(--ink-meta); font-size: 12px; font-weight: 900; text-align: center; margin-bottom: 12px; }
+  .tutorial-step { display: grid; gap: 8px; margin-bottom: 14px; }
+  .tutorial-step-body { color: var(--ink); font-size: 13px; line-height: 1.55; }
+  .tutorial-card ol { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+  .tutorial-card li { font-size: 14px; line-height: 1.5; color: var(--ink); padding-left: 4px; }
+  .tutorial-card li b { color: var(--gold); }
+  .tut-tip { font-size: 12px; color: var(--ink-dim); line-height: 1.5; background: rgba(181,140,74,.08);
+    padding: 10px 12px; border-radius: 10px; margin-bottom: 16px; }
+  .tutorial-card button { width: 100%; background: linear-gradient(180deg,#b58c4a,#8d6d3a); color: #06210f;
+    border: none; padding: 13px; border-radius: 12px; font-size: 16px; font-weight: 800; cursor: pointer; }
+  .tutorial-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tutorial-card [hidden] { display: none !important; }
+  .tutorial-actions #tutorialClose:has(+ [hidden]) { grid-column: 1 / -1; }
+  .tutorial-card button.secondary { background: var(--surface-2); color: var(--ink); border: 1px solid var(--border-hi); }
+  /* 難度選擇（鉤子）*/
+  .diff-overlay { position: fixed; inset: 0; background: rgba(8,7,11,.92); display: none;
+    align-items: center; justify-content: center; z-index: 115; padding: 16px; }
+  .diff-overlay.show { display: flex; }
+  .map-visual { position: relative; display: block; width: 100%; aspect-ratio: 2 / 1; overflow: hidden;
+    border: 1px solid rgba(242,228,190,.2); border-radius: 8px; background: #0a070f; isolation: isolate; }
+  .map-visual::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    box-shadow: inset 0 0 0 1px rgba(216,163,74,.18), inset 0 0 32px rgba(0,0,0,.32); }
+  .map-visual img { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: auto; }
+  /* R72：同源 imagegen master 的 loading 畫面；只覆蓋 UI，不進 gameplay Canvas。 */
+  .map-loading-overlay { position: fixed; inset: 0; z-index: 118; display: none; overflow: hidden;
+    align-items: flex-end; justify-content: center; padding: clamp(18px, 5vh, 52px) 18px; background: #0a070f; }
+  .map-loading-overlay.show { display: flex; }
+  .map-loading-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    object-position: center; background: #0a070f; }
+  .map-loading-shade { position: absolute; inset: 0; background:
+    linear-gradient(180deg, rgba(10,7,15,.18) 0%, rgba(10,7,15,.18) 42%, rgba(10,7,15,.88) 100%),
+    linear-gradient(90deg, rgba(10,7,15,.55), transparent 28%, transparent 72%, rgba(10,7,15,.55)); }
+  .map-loading-panel { position: relative; width: min(620px, calc(100vw - 36px)); padding: 16px 18px 14px;
+    border: 1px solid rgba(216,163,74,.64); border-radius: 14px; background: rgba(10,7,15,.94);
+    color: #f2e4be; box-shadow: 0 18px 48px rgba(0,0,0,.52); }
+  .map-loading-kicker { color: #d8a34a; font: 800 11px/1.2 Consolas,"SFMono-Regular",monospace;
+    letter-spacing: .2em; text-transform: uppercase; }
+  .map-loading-panel h2 { margin: 5px 0 4px; color: #fff7df;
+    font-family: "Noto Serif TC","Microsoft JhengHei",serif; font-size: clamp(24px, 5vw, 34px); letter-spacing: .08em; }
+  .map-loading-panel p { margin: 0; color: #f2e4be; font-size: 13px; line-height: 1.5; }
+  .map-loading-track { height: 5px; margin-top: 13px; overflow: hidden; border-radius: 999px; background: #25180f; }
+  .map-loading-track span { display: block; width: 38%; height: 100%; border-radius: inherit;
+    background: linear-gradient(90deg,#8e632b,#f2c86f,#8e632b); animation: r72-route-scan .9s ease-in-out infinite alternate; }
+  .map-loading-status { display: block; margin-top: 7px; color: #d8a34a;
+    font: 700 11px/1.3 Consolas,"SFMono-Regular",monospace; }
+  @keyframes r72-route-scan { from { transform: translateX(-4%); } to { transform: translateX(168%); } }
+  @media (max-aspect-ratio: 1 / 1) {
+    .map-loading-overlay { align-items: flex-end; }
+    .map-loading-shade { background: linear-gradient(180deg, rgba(10,7,15,.12), rgba(10,7,15,.35) 54%, #0a070f 82%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .map-loading-track span { animation: none; width: 100%; }
+  }
+  .advisor-backdrop { display: none; position: fixed; inset: 0; z-index: 60; background: #0a070f; }
+  body.r71-modal-open .mission-toast,
+  body.r71-modal-open .bond-toast,
+  body.r71-modal-open .recovery-toast { display: none !important; }
+  /* ===== RWD 響應式（R46 app-shell：頁面不捲、區域內捲）===== */
+  /* canvas 維持 3:2 比例，同時受寬與高上限約束自適應縮放 */
+    .panel { min-height: 0; }
+  /* 教學/難度/地圖卡片：自身限高內捲，小視口不出界 */
+  .tutorial-card { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; }
+  /* 桌機（>=901px）：側欄固定寬、自身限高內捲；canvas 依剩餘寬高縮放，不折行 */
+  @media (min-width: 901px) {
+        .panel { flex: 0 0 216px; width: 216px; max-height: 100%;
+      overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
+    #waveWarning { order: 2; }
+    #nextWaveCard { order: 12; }
+    #affixCard { order: 13; }
+    #enemyInfo { order: 14; }
+    .gacha-btn { order: 16; }
+    .gacha-meta { order: 17; }
+    #beginnerMissions { order: 18; }
+    #heroRoster { order: 19; }
+    #deployedHeroes { order: 20; }
+  }
+  /* 平板/手機（窄於 900px）：app-shell —— canvas 置頂自適應，面板收進內捲容器 */
+  @media (max-width: 900px) {
+    :root { --mobile-hud-reserve: 62px; }
+    body { padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right))
+      max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); gap: 6px; }
+    h1 { font-size: 16px; }
+        .panel { width: 100%; flex: 1 1 auto; overflow-y: auto;
+      overscroll-behavior: contain; padding-right: 2px; }
+    #log { min-height: 0; font-size: 11px; padding: 2px; }
+    /* 建塔/技能/英雄列改橫向可滑動（垂直明確不捲，垂直捲動交給 .panel）*/
+     #heroRoster, #deployedHeroes {
+      display: flex; flex-direction: row; gap: 6px; overflow-x: auto; overflow-y: hidden;
+      -webkit-overflow-scrolling: touch; padding-bottom: 4px;
+    }
+     #heroRoster .hero-card, #deployedHeroes .deployed-hero-slot {
+      flex: 0 0 auto; min-width: 150px; width: auto;
+    }
+    #waveWarning { order: 4; }
+    #nextWaveCard { order: 9; }
+    #affixCard { order: 10; }
+    #enemyInfo { order: 11; }
+    .gacha-btn { order: 13; }
+    .gacha-meta { order: 14; }
+    #beginnerMissions { order: 15; }
+    #heroRoster { order: 16; }
+    #deployedHeroes { order: 17; }
+    .panel h3 { margin-top: 4px; }
+  }
+  /* 橫向手機（矮視口）：36px 格位畫布置於雙軸捲動窗，面板右側內捲。 */
+  @media (max-width: 900px) and (max-height: 520px) {
+    h1 { font-size: 12px; }
+    .panel { width: auto; flex: 1 1 auto; min-width: 0; max-height: 100%; }
+  }
+  /* 手機（窄於 560px）：再縮小字級、HUD 緊湊 */
+  @media (max-width: 560px) {
+    h1 { font-size: 14px; letter-spacing: 1px; }
+    button[data-hotkey] { padding-right: 11px; }
+    button[data-hotkey]::after { display: none; }
+     .hero-card .hmeta { display: none; } /* 手機隱藏說明文字省空間 */
+     #heroRoster .hero-card, #deployedHeroes .deployed-hero-slot { min-width: 120px; }
+    .reveal-hero { font-size: 80px; } .reveal-hero img { width: 110px; height: 110px; }
+    .chest-body { width: 110px; }
+    .progress-grid { grid-template-columns: 1fr; padding: 10px; }
+    .run-progress { grid-template-columns: 1fr; margin: 10px; }
+    .progress-head { padding: 12px; }
+    .progress-head h2 { font-size: 18px; }
+    .board-row { grid-template-columns: 28px 1fr; }
+    .board-date { grid-column: 2; }
+    .hd-grid { grid-template-columns: 1fr; }
+    .hero-detail-card { padding: 16px; }
+    .hd-title { font-size: 18px; }
+    .codex-stage-list { grid-template-columns: 1fr; }
+    .codex-head h2 { font-size: 18px; }
+  }
+  .asset-ico { display: grid; place-items: center; overflow: visible; pointer-events: none; }
+  .asset-ico img {
+    display: block; width: 100%; height: 100%; object-fit: contain;
+    image-rendering: pixelated; image-rendering: crisp-edges;
+    filter: drop-shadow(0 1px 0 rgba(0,0,0,.75)) drop-shadow(0 2px 4px rgba(0,0,0,.45));
+  }
+  .panel { flex: 0 0 clamp(238px, 17vw, 292px); width: clamp(238px, 17vw, 292px); max-height: 100%; overflow-y: auto; }
+  .panel-drawer { border: 1px solid var(--border-soft); border-radius: 11px; background: rgba(255,255,255,.035); overflow: clip; }
+  .panel-drawer summary {
+    list-style: none; cursor: pointer; min-height: 42px; display: flex; align-items: center; padding: 9px 11px;
+    color: var(--ink); font-size: 13px; letter-spacing: .4px; font-weight: 900; background: linear-gradient(180deg,var(--surface-2),var(--surface-1));
+  }
+  .panel-drawer summary::-webkit-details-marker { display: none; }
+  .panel-drawer summary::after { content: "＋"; margin-left: auto; color: var(--ink-dim); }
+  .panel-drawer[open] summary::after { content: "－"; }
+  .drawer-body { display: grid; gap: 7px; padding: 8px; }
+  .drawer-close-btn { display: none; }
+  .drawer-body #heroRoster, .drawer-body #deployedHeroes { max-height: 250px; overflow-y: auto; }
+  .drawer-body .act { width: 100%; }
+  @media (min-width: 901px) {
+    .panel { padding-right: 2px; }
+  }
+  @media (max-width: 900px) {
+    :root { --r64-control-height: 208px; }
+    body { padding-bottom: calc(var(--r64-control-height) + max(6px, env(safe-area-inset-bottom))); }
+    h1 { flex: 0 0 auto; }
+    .panel {
+      order: 1; display: flex; flex: 0 0 auto; flex-direction: row; gap: 5px; width: 100%; max-height: none;
+      overflow: visible; padding: 0;
+    }
+    .panel > .wave-warning { position: fixed; left: 8px; right: 8px; top: 78px; z-index: 80; }
+    .panel-drawer { flex: 1 1 0; overflow: visible; min-width: 0; }
+    .panel-drawer summary { justify-content: center; min-height: 38px; padding: 7px 5px; font-size: 11px; white-space: nowrap; }
+    .panel-drawer summary::after { margin-left: 5px; }
+    .panel-drawer[open] > .drawer-body .drawer-close-btn {
+      display: flex; position: sticky; top: 0; z-index: 3; margin: 0 0 -44px auto; min-height: 44px; min-width: 96px;
+      align-items: center; justify-content: center; padding: 8px 14px; border: 1px solid var(--border-hi);
+      border-radius: 11px; background: rgba(13,10,19,.96); color: #faf1de; font-size: 14px; font-weight: 700;
+    }
+    .panel-drawer[open] > .drawer-body {
+      position: fixed; z-index: 64; left: max(7px,env(safe-area-inset-left)); right: max(7px,env(safe-area-inset-right));
+      bottom: var(--r71-drawer-safe-bottom, calc(var(--r64-control-height) + max(8px,env(safe-area-inset-bottom))));
+      /* R75：橫向時 JS 依實際視口重算可用高度（--r75-drawer-max-height），保證抽屜頂緣留在畫面內。 */
+      max-height: min(var(--r75-drawer-max-height, 52dvh), 430px); overflow-y: auto; border: 1px solid var(--border-hi); border-radius: 13px;
+      background: linear-gradient(180deg,rgba(32,27,41,.99),rgba(11,8,16,.99)); box-shadow: 0 12px 36px rgba(0,0,0,.7);
+    }
+    #log { flex: 0 0 18px; width: 100%; white-space: nowrap; text-overflow: ellipsis; }
+  }
+  @media (max-width: 900px) and (max-height: 520px) {
+    :root { --r64-control-height: 110px; }
+    body { padding-bottom: calc(var(--r64-control-height) + max(4px,env(safe-area-inset-bottom))); }
+    h1 { display: none; }
+    .panel { width: 100%; max-height: none; }
+  }
+  @media (max-width: 900px) {
+    body {
+      padding-bottom: max(6px, env(safe-area-inset-bottom));
+    }
+  }
+  /* 橫向手機採側置控制欄，完整地圖不需平移或捲動。 */
+  @media (max-width: 900px) and (max-height: 520px) {
+    body { padding-bottom: max(4px,env(safe-area-inset-bottom)); }
+  }
+</style>
+<link rel="stylesheet" href="src/presentation.css?v=td-r95-v1" />
+<link rel="stylesheet" href="src/journey.css?v=td-r95-v1" />
+<link rel="stylesheet" href="src/growth-panel.css?v=td-r95-v1" />
+<link rel="stylesheet" href="src/home.css?v=td-r95-v1" />
+<link rel="stylesheet" href="src/enemy-codex.css?v=td-r95-v1" />
+<link rel="stylesheet" href="src/hero-hall.css?v=td-r95-v1" />
+<link rel="stylesheet" href="src/rewards-mobile.css?v=td-r95-v1" />
+<link rel="stylesheet" href="src/skin.css?v=td-r95-v1" />
+<link rel="stylesheet" href="src/stage/hud.css?v=td-r95-v1" />
+</head>
+<body>
+  <!-- 鍵盤快捷鍵和舊流程共用的動作，畫面上看不到；看得到的按鈕都在 stage/hud.js -->
+  <div id="actions" hidden>
+    <button type="button" id="startBtn">開戰</button><button type="button" id="autoBattle" aria-pressed="false">自動</button>
+    <button type="button" class="speed on" id="speed1" data-s="1">1×</button><button type="button" class="speed" id="speed2" data-s="2">2×</button>
+    <button type="button" id="pauseBtn">暫停</button><button type="button" id="settingsBtn">設定</button><button type="button" id="tutorialBtn">怎麼玩</button>
+    <button type="button" id="boardBtn">排行和成就</button><button type="button" id="codexBtn">神魔誌</button>
+    <div id="log"></div>
+  </div>
+    <aside class="panel" aria-label="戰況、英雄和其他功能">
+      <div class="wave-warning" id="waveWarning" role="status" aria-live="polite"></div>
+
+      <details class="panel-drawer intel-drawer">
+        <summary id="intelDrawerToggle"><img class="ico" src="assets/items/r93/spyglass.png" alt="">戰況情報</summary>
+        <div class="drawer-body">
+          <button class="drawer-close-btn" type="button" aria-label="關閉" onclick="this.closest(&quot;details&quot;).removeAttribute(&quot;open&quot;)">關閉</button>
+          <div class="next-wave-card" id="nextWaveCard"></div>
+          <div class="affix-card" id="affixCard"></div>
+          <div class="expedition-panel" id="expeditionPanel" hidden></div>
+          <div class="operation-panel" id="operationsPanel"></div>
+          <div class="wave-report" id="waveReport" hidden></div>
+          <div class="map-tactics" id="mapTactics"></div>
+          <div class="enemy-info hidden" id="enemyInfo" role="status" aria-live="polite"></div>
+        </div>
+      </details>
+
+      <details class="panel-drawer hero-drawer">
+        <summary id="heroDrawerToggle"><img class="ico" src="assets/items/r93/heroes.png" alt="">英雄</summary>
+        <div class="drawer-body">
+          <button class="drawer-close-btn" type="button" aria-label="關閉" onclick="this.closest(&quot;details&quot;).removeAttribute(&quot;open&quot;)">關閉</button>
+          <button class="act gacha-btn" id="gachaBtn" data-hotkey="H" aria-label="抽英雄，快捷鍵 H"><img class="ico" src="assets/items/r93/summon.png" alt=""><span>抽英雄（第一抽免費）</span></button>
+          <div class="gacha-meta" id="gachaMeta"></div>
+          <div id="heroRoster"></div>
+          <div class="deployed-heroes" id="deployedHeroes"></div>
+          <div class="mission-panel" id="beginnerMissions"></div>
+        </div>
+      </details>
+
+    </aside>
+
+  <dialog id="journey" aria-labelledby="journeyTitle"></dialog>
+  <dialog id="journeyPrompt" aria-labelledby="journeyPromptTitle"></dialog>
+  <div class="advisor-backdrop" id="advisorBackdrop" aria-hidden="true"></div>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="戰敗結算">
+    <h2 id="resultTitle">這次沒守住</h2>
+    <div class="res">撐到第 <span id="finalWave">0</span> 波 · 得分 <span id="finalScore">0</span></div>
+    <div class="meta-result" id="metaResult"></div>
+    <button class="death-cta" id="deathCtaBtn">立即抽英雄</button>
+    <button class="secondary-cta" id="journeyResults" hidden>選關</button>
+    <button class="secondary-cta" id="restartBtn">再來一局</button>
+    <button class="secondary-cta" id="nextExpeditionBtn" hidden>下一座戰場</button>
+    <button class="secondary-cta" id="mainMenuBtn">回主城</button>
+  </div>
+
+  <!-- 抽卡盲盒動畫覆層 -->
+  <div class="gacha-overlay" id="gachaOverlay" role="dialog" aria-modal="true" aria-label="英雄抽卡">
+    <div class="gacha-stage" id="gachaStage">
+      <div class="chest" id="chest" role="button" tabindex="0" aria-label="打開英雄寶箱">
+        <div class="chest-lid"></div>
+        <div class="chest-body"><img src="assets/items/r93/chest.png" alt=""></div>
+        <div class="chest-hint">點一下打開</div>
+      </div>
+      <div class="reveal" id="reveal">
+        <div class="reveal-beam" id="revealBeam"></div>
+        <div class="reveal-hero" id="revealHero"></div>
+        <div class="reveal-name" id="revealName"></div>
+        <div class="reveal-rarity" id="revealRarity"></div>
+        <div class="reveal-quote" id="revealQuote"></div>
+        <button class="reveal-ok" id="revealOk">收下</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 英雄詳情 -->
+  <div class="hero-detail-overlay" id="heroDetailOverlay" role="dialog" aria-modal="true" aria-label="英雄詳情">
+    <div class="hero-detail-card">
+      <button class="hero-detail-close" id="heroDetailClose" aria-label="關閉">×</button>
+      <div id="heroDetailContent"></div>
+    </div>
+  </div>
+
+  <div class="settings-overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="設定">
+    <div class="settings-card">
+      <div class="settings-head">
+        <h2><img src="assets/items/r93/settings.png" alt="">遊戲設定</h2>
+        <button class="settings-close" id="settingsClose" aria-label="關閉">×</button>
+      </div>
+      <section class="settings-section">
+        <h3>畫面</h3>
+        <div class="perf-segment" id="perfModeGroup" role="group" aria-label="畫面">
+          <button type="button" data-perf-mode="high">精緻</button>
+          <button type="button" data-perf-mode="low">省電</button>
+          <button type="button" data-perf-mode="auto">自動</button>
+        </div>
+        <div class="settings-status" id="perfStatus"></div>
+      </section>
+      <section class="settings-section">
+        <h3>文字大小</h3>
+        <div class="text-size-segment" id="textSizeGroup">
+          <button type="button" data-text-size="small">小</button>
+          <button type="button" data-text-size="medium">中</button>
+          <button type="button" data-text-size="large">大</button>
+        </div>
+        <div class="settings-status" id="textSizeStatus"></div>
+      </section>
+      <section class="settings-section">
+        <h3>聲音和閃光</h3>
+        <div class="juice-toggles">
+          <label class="juice-toggle"><input type="checkbox" id="reducedEffectsToggle"> 少一點閃光和震動</label>
+          <label class="juice-toggle"><input type="checkbox" id="audioMuteToggle"> 靜音</label>
+        </div>
+
+        <label class="juice-volume">音效
+          <input type="range" id="audioVolumeRange" min="0" max="100" step="5" aria-label="音效音量">
+        </label>
+        <div class="settings-status" id="juiceStatus"></div>
+      </section>
+      <section class="settings-section">
+        <h3>版本與更新</h3>
+        <section id="rewardPrivacy" hidden>
+          <p>想看廣告才看：看完一支拿 1 魂晶，一天最多 3 次。遠征沒守住時，每局還有一次看廣告復活的機會。廣告由 Google AdMob 提供，要連網路，不做個人化投放。</p>
+          <button id="openRewardPrivacy" type="button">廣告隱私選項</button>
+          <p role="status" id="rewardPrivacyStatus"></p>
+        </section>
+        <nav class="about-game" aria-label="遊戲資訊"><a target="_blank" rel="noopener noreferrer" href="https://mars-tw.github.io/tower-defense-skill/privacy.html">隱私政策</a><a target="_blank" rel="noopener noreferrer" href="https://mars-tw.github.io/tower-defense-skill/support.html">遊戲支援</a></nav>
+        <div class="version-line" id="versionNumber">版本 1.0.3</div>
+
+      </section>
+      <section class="settings-section">
+        <h3>備份進度</h3>
+        <p class="settings-status">換手機前先複製存檔碼，貼在記事本收好。到新手機貼進下面這格，按「讀取」就接得上。</p>
+        <textarea class="save-code" id="saveCode" spellcheck="false" aria-label="存檔碼" placeholder="把存檔碼貼在這裡"></textarea>
+        <div class="save-actions">
+          <button type="button" id="exportSaveBtn">複製存檔碼</button>
+          <button type="button" id="importSaveBtn">讀取</button>
+        </div>
+        <div class="settings-status" id="saveStatus"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- 排行榜 / 成就 -->
+  <div class="progress-overlay" id="progressOverlay" role="dialog" aria-modal="true" aria-label="排行榜和成就">
+    <div class="progress-card">
+      <div class="progress-head">
+        <h2><img class="ico" src="assets/items/r93/cup.png" alt="">排行榜和成就</h2>
+        <button class="progress-close" id="progressClose" aria-label="關閉">×</button>
+      </div>
+      <div class="run-progress" id="runProgress"></div>
+      <div class="progress-grid">
+        <section class="progress-section">
+          <h3>排行榜</h3>
+          <div class="progress-tabs" id="boardTabs"></div>
+          <div class="progress-tabs map-tabs" id="mapTabs"></div>
+          <div class="board-list" id="boardList"></div>
+        </section>
+        <section class="progress-section">
+          <h3>成就</h3>
+          <div class="achievement-list" id="achievementList"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- 神魔誌 -->
+  <div class="codex-overlay" id="codexOverlay" role="dialog" aria-modal="true" aria-label="神魔誌">
+    <div class="codex-card">
+      <div class="codex-head">
+        <h2><img class="ico" src="assets/items/r93/codex.png" alt="">神魔誌</h2>
+        <button class="codex-close" id="codexClose" aria-label="關閉">×</button>
+      </div>
+      <div class="codex-tabs" id="codexTabs"></div>
+      <div class="codex-content" id="codexContent"></div>
+    </div>
+  </div>
+
+  <!-- 首次遊玩引導（D3）-->
+  <div class="tutorial-overlay" id="tutorial" role="dialog" aria-modal="true" aria-label="新手教學">
+    <div class="tutorial-card">
+      <h2 id="tutorialTitle">怎麼玩</h2>
+      <div class="tutorial-progress" id="tutorialProgress">1 / 6</div>
+      <div class="tutorial-step" id="tutorialStep"></div>
+      <p class="tut-tip" id="tutorialTip">選一座塔蓋在路徑旁，再開始下一波。怪走到終點會打女神；輸了也有魂晶可以抽英雄，下一局更好守。</p>
+      <div class="tutorial-actions">
+        <button class="secondary" id="tutorialPrev">上一步</button>
+        <button id="tutorialNext">下一步</button>
+        <button class="secondary" id="tutorialClose">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主城掛在這裡 -->
+  <div class="diff-overlay" id="diffOverlay" role="dialog" aria-modal="true" aria-label="主城"></div>
+
+  <div class="map-loading-overlay" id="mapLoadingOverlay" role="dialog" aria-modal="true" aria-label="正在準備戰場" aria-busy="true">
+    <img class="map-loading-art" id="mapLoadingImage" alt="" width="960" height="640">
+    <div class="map-loading-shade" aria-hidden="true"></div>
+    <div class="map-loading-panel" id="mapLoadingPanel">
+      <span class="map-loading-kicker">準備開打</span>
+      <h2 id="mapLoadingTitle">翠綠平原</h2>
+      <p id="mapLoadingDesc">路彎彎的，金幣也夠，第一次來先守這裡。</p>
+      <div class="map-loading-track" aria-hidden="true"><span></span></div>
+      <span class="map-loading-status" id="mapLoadingStatus">正在鋪路跟搬石頭，等一下…</span>
+    </div>
+  </div>
+
+  <div class="draft-overlay" id="relicOverlay" role="dialog" aria-modal="true" aria-labelledby="relicTitle">
+    <div class="draft-card">
+      <div class="draft-kicker">祝福只管這一局</div>
+      <h2 id="relicTitle">下一段想怎麼打？</h2>
+      <p id="relicHint">挑一個祝福，都不喜歡也可以跳過。跳過就不能回頭再選。</p>
+      <div class="relic-offers" id="relicOffers"></div>
+      <button type="button" class="draft-skip" id="relicSkipBtn">這次先不要</button>
+    </div>
+  </div>
+  <script src="src/tap-guard.js?v=td-r95-v1"></script>
+  <script src="src/config.js?v=td-r95-v1"></script>
+  <script src="src/stage/ready.js?v=td-r95-v1"></script>
+  <script src="src/heroes.js?v=td-r95-v1"></script>
+  <script src="src/limited-heroes.js?v=td-r95-v1"></script>
+  <script src="src/rules.js?v=td-r95-v1"></script>
+  <script src="src/boss-moves.js?v=td-r95-v1"></script>
+  <script src="src/campaign-data.js?v=td-r95-v1"></script>
+  <script src="src/campaign.js?v=td-r95-v1"></script>
+  <script src="src/progression.js?v=td-r95-v1"></script>
+  <script src="src/expedition.js?v=td-r95-v1"></script>
+  <script src="src/operations.js?v=td-r95-v1"></script>
+  <script src="src/lore.js?v=td-r95-v1"></script>
+  <script src="src/sound.js?v=td-r95-v1"></script>
+  <script src="src/stage/backend.js?v=td-r95-v1"></script>
+  <script src="src/stage/art.js?v=td-r95-v1"></script>
+  <script src="src/stage/show.js?v=td-r95-v1"></script>
+  <script src="src/stage/stage.js?v=td-r95-v1"></script>
+  <script src="src/game.js?v=td-r95-v1"></script>
+  <script src="src/autoplay.js?v=td-r95-v1"></script>
+  <script src="src/growth-panel.js?v=td-r95-v1"></script>
+  <script src="src/journey.js?v=td-r95-v1"></script>
+  <script src="src/enemy-codex.js?v=td-r95-v1"></script>
+  <script src="src/hero-drill.js?v=td-r95-v1"></script>
+  <script src="src/hero-hall.js?v=td-r95-v1"></script>
+  <script src="src/mobile-home.js?v=td-r95-v1"></script>
+  <script src="src/ui.js?v=td-r95-v1"></script>
+  <script src="src/rewards-mobile.js?v=td-r95-v1"></script>
+  <script src="src/stage/hud.js?v=td-r95-v1"></script>
+
+</body>
+</html>

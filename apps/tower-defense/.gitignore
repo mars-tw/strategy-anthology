@@ -1,0 +1,17 @@
+node_modules/
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+local.properties
+.gradle/
+build/
+ios/App/App/public/
+android/app/src/main/assets/public/
+
+*.ipa
+*.p8
+*.aab
+*.apk
+*.pem
+.env*

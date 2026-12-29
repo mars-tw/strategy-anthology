@@ -1,0 +1,107 @@
+{
+ "id": "boss_lava",
+ "faces": "left",
+ "height": 250,
+ "anims": {
+  "idle": {
+   "file": "boss_lava_idle.webp",
+   "w": 302,
+   "h": 289,
+   "cols": 4,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    141,
+    270
+   ],
+   "ms": [
+    390,
+    310,
+    240,
+    330
+   ],
+   "loop": true
+  },
+  "walk": {
+   "file": "boss_lava_walk.webp",
+   "w": 283,
+   "h": 296,
+   "cols": 3,
+   "n": 6,
+   "pad": 1,
+   "foot": [
+    142,
+    267
+   ],
+   "ms": [
+    110,
+    80,
+    140,
+    110,
+    80,
+    140
+   ],
+   "loop": true,
+   "stride": 0.6
+  },
+  "cast": {
+   "file": "boss_lava_cast.webp",
+   "w": 309,
+   "h": 277,
+   "cols": 4,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    152,
+    257
+   ],
+   "ms": [
+    328,
+    472,
+    145,
+    190
+   ],
+   "loop": false,
+   "hit": 2
+  },
+  "hit": {
+   "file": "boss_lava_hit.webp",
+   "w": 301,
+   "h": 287,
+   "cols": 4,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    150,
+    264
+   ],
+   "ms": [
+    30,
+    45,
+    40,
+    35
+   ],
+   "loop": false,
+   "hit": 1
+  },
+  "down": {
+   "file": "boss_lava_down.webp",
+   "w": 308,
+   "h": 308,
+   "cols": 4,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    152,
+    268
+   ],
+   "ms": [
+    110,
+    170,
+    180,
+    340
+   ],
+   "loop": false
+  }
+ }
+}

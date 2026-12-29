@@ -1,0 +1,121 @@
+{
+ "id": "nezha",
+ "anims": {
+  "idle": {
+   "w": 248,
+   "h": 279,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    116,
+    269
+   ],
+   "ms": [
+    440,
+    320,
+    90,
+    350
+   ],
+   "loop": true,
+   "file": "nezha_idle.webp"
+  },
+  "attack": {
+   "w": 397,
+   "h": 276,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    253,
+    266
+   ],
+   "ms": [
+    115,
+    75,
+    110,
+    145
+   ],
+   "loop": false,
+   "hit": 2,
+   "file": "nezha_attack.webp"
+  },
+  "cast": {
+   "w": 357,
+   "h": 323,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    238,
+    302
+   ],
+   "ms": [
+    140,
+    180,
+    130,
+    210
+   ],
+   "loop": false,
+   "hit": 2,
+   "file": "nezha_cast.webp"
+  },
+  "hit": {
+   "w": 253,
+   "h": 278,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    130,
+    268
+   ],
+   "ms": [
+    60,
+    95,
+    130,
+    115
+   ],
+   "loop": false,
+   "file": "nezha_hit.webp"
+  },
+  "leap": {
+   "w": 369,
+   "h": 293,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    199,
+    281
+   ],
+   "ms": [
+    70,
+    85,
+    90,
+    75
+   ],
+   "loop": false,
+   "file": "nezha_leap.webp"
+  },
+  "down": {
+   "w": 319,
+   "h": 265,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    164,
+    255
+   ],
+   "ms": [
+    100,
+    135,
+    155,
+    450
+   ],
+   "loop": false,
+   "file": "nezha_down.webp"
+  }
+ }
+}

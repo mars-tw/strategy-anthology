@@ -1,0 +1,107 @@
+{
+ "id": "boss_storm",
+ "faces": "left",
+ "height": 255,
+ "anims": {
+  "idle": {
+   "file": "boss_storm_idle.webp",
+   "w": 317,
+   "h": 290,
+   "cols": 4,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    174,
+    277
+   ],
+   "ms": [
+    390,
+    310,
+    240,
+    330
+   ],
+   "loop": true
+  },
+  "walk": {
+   "file": "boss_storm_walk.webp",
+   "w": 288,
+   "h": 294,
+   "cols": 3,
+   "n": 6,
+   "pad": 1,
+   "foot": [
+    152,
+    268
+   ],
+   "ms": [
+    110,
+    80,
+    140,
+    110,
+    80,
+    140
+   ],
+   "loop": true,
+   "stride": 0.6
+  },
+  "cast": {
+   "file": "boss_storm_cast.webp",
+   "w": 338,
+   "h": 286,
+   "cols": 4,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    196,
+    261
+   ],
+   "ms": [
+    656,
+    944,
+    145,
+    190
+   ],
+   "loop": false,
+   "hit": 2
+  },
+  "hit": {
+   "file": "boss_storm_hit.webp",
+   "w": 309,
+   "h": 279,
+   "cols": 4,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    160,
+    258
+   ],
+   "ms": [
+    30,
+    45,
+    40,
+    35
+   ],
+   "loop": false,
+   "hit": 1
+  },
+  "down": {
+   "file": "boss_storm_down.webp",
+   "w": 322,
+   "h": 319,
+   "cols": 4,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    160,
+    269
+   ],
+   "ms": [
+    110,
+    170,
+    180,
+    340
+   ],
+   "loop": false
+  }
+ }
+}

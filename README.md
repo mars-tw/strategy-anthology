@@ -1,5 +1,7 @@
 # 三相邊境 · Trine Frontier
 
+[無盡塔防 Android 原始碼](apps/tower-defense/) · [Play Games 隱私權政策](https://mars-tw.github.io/strategy-anthology/site/tower-defense/android-privacy.html)
+
 0.25.6（R19）替既有戰況數字補上「最新一擊、首波、全章、本場一次」範圍，並把命中計算與潮閘逐隻延遲放進可保留展開狀態的明細。戰鬥、經濟、存檔、來源與美術不變；R18 與更早回歸繼續保留。詳見 [R19 優化計畫](docs/OPTIM_PLAN_R19_HIT_SUMMARY.md)。
 
 0.24.0（R18）改善留塔試算：明列拆晶入帳與可用結晶，並用上游長路、城門前路、中段轉角說明位置；戰前工事會標出目前選擇、實際改道與施工花費，手機和短橫向畫面都可直接確認。舊版 R14–R17 戰鬥、存檔與離線回歸繼續保留。詳見 [R18 優化計畫](docs/OPTIM_PLAN_R18.md)。

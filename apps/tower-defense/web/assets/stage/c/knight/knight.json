@@ -1,0 +1,121 @@
+{
+ "id": "knight",
+ "anims": {
+  "idle": {
+   "w": 256,
+   "h": 285,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    140,
+    276
+   ],
+   "ms": [
+    460,
+    345,
+    110,
+    375
+   ],
+   "loop": true,
+   "file": "knight_idle.webp"
+  },
+  "attack": {
+   "w": 342,
+   "h": 293,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    185,
+    284
+   ],
+   "ms": [
+    115,
+    75,
+    110,
+    145
+   ],
+   "loop": false,
+   "file": "knight_attack.webp",
+   "hit": 2
+  },
+  "cast": {
+   "w": 289,
+   "h": 301,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    152,
+    292
+   ],
+   "ms": [
+    140,
+    180,
+    130,
+    210
+   ],
+   "loop": false,
+   "file": "knight_cast.webp",
+   "hit": 2
+  },
+  "hit": {
+   "w": 331,
+   "h": 271,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    164,
+    262
+   ],
+   "ms": [
+    60,
+    95,
+    130,
+    115
+   ],
+   "loop": false,
+   "file": "knight_hit.webp"
+  },
+  "leap": {
+   "w": 320,
+   "h": 266,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    165,
+    257
+   ],
+   "ms": [
+    70,
+    85,
+    90,
+    75
+   ],
+   "loop": false,
+   "file": "knight_leap.webp"
+  },
+  "down": {
+   "w": 311,
+   "h": 273,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    165,
+    264
+   ],
+   "ms": [
+    100,
+    135,
+    155,
+    450
+   ],
+   "loop": false,
+   "file": "knight_down.webp"
+  }
+ }
+}

@@ -1,0 +1,121 @@
+{
+ "id": "leizhenzi",
+ "anims": {
+  "idle": {
+   "w": 258,
+   "h": 282,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    128,
+    273
+   ],
+   "ms": [
+    460,
+    345,
+    110,
+    375
+   ],
+   "loop": true,
+   "file": "leizhenzi_idle.webp"
+  },
+  "attack": {
+   "w": 299,
+   "h": 276,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    172,
+    267
+   ],
+   "ms": [
+    115,
+    75,
+    110,
+    145
+   ],
+   "loop": false,
+   "file": "leizhenzi_attack.webp",
+   "hit": 2
+  },
+  "cast": {
+   "w": 295,
+   "h": 289,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    154,
+    280
+   ],
+   "ms": [
+    140,
+    180,
+    130,
+    210
+   ],
+   "loop": false,
+   "file": "leizhenzi_cast.webp",
+   "hit": 2
+  },
+  "hit": {
+   "w": 278,
+   "h": 272,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    137,
+    263
+   ],
+   "ms": [
+    60,
+    95,
+    130,
+    115
+   ],
+   "loop": false,
+   "file": "leizhenzi_hit.webp"
+  },
+  "leap": {
+   "w": 280,
+   "h": 286,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    145,
+    277
+   ],
+   "ms": [
+    70,
+    85,
+    90,
+    75
+   ],
+   "loop": false,
+   "file": "leizhenzi_leap.webp"
+  },
+  "down": {
+   "w": 298,
+   "h": 255,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    156,
+    246
+   ],
+   "ms": [
+    100,
+    135,
+    155,
+    450
+   ],
+   "loop": false,
+   "file": "leizhenzi_down.webp"
+  }
+ }
+}

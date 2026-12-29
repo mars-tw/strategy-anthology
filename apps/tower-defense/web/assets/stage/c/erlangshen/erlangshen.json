@@ -1,0 +1,121 @@
+{
+ "id": "erlangshen",
+ "anims": {
+  "idle": {
+   "w": 253,
+   "h": 280,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    120,
+    271
+   ],
+   "ms": [
+    460,
+    345,
+    110,
+    375
+   ],
+   "loop": true,
+   "file": "erlangshen_idle.webp"
+  },
+  "attack": {
+   "w": 323,
+   "h": 259,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    192,
+    250
+   ],
+   "ms": [
+    115,
+    75,
+    110,
+    145
+   ],
+   "loop": false,
+   "file": "erlangshen_attack.webp",
+   "hit": 2
+  },
+  "cast": {
+   "w": 318,
+   "h": 303,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    167,
+    294
+   ],
+   "ms": [
+    140,
+    180,
+    130,
+    210
+   ],
+   "loop": false,
+   "file": "erlangshen_cast.webp",
+   "hit": 2
+  },
+  "hit": {
+   "w": 288,
+   "h": 273,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    143,
+    264
+   ],
+   "ms": [
+    60,
+    95,
+    130,
+    115
+   ],
+   "loop": false,
+   "file": "erlangshen_hit.webp"
+  },
+  "leap": {
+   "w": 309,
+   "h": 306,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    166,
+    297
+   ],
+   "ms": [
+    70,
+    85,
+    90,
+    75
+   ],
+   "loop": false,
+   "file": "erlangshen_leap.webp"
+  },
+  "down": {
+   "w": 295,
+   "h": 281,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    153,
+    279
+   ],
+   "ms": [
+    100,
+    135,
+    155,
+    450
+   ],
+   "loop": false,
+   "file": "erlangshen_down.webp"
+  }
+ }
+}

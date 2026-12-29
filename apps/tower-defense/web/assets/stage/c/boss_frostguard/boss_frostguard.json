@@ -1,0 +1,107 @@
+{
+ "id": "boss_frostguard",
+ "faces": "left",
+ "height": 247,
+ "anims": {
+  "idle": {
+   "file": "boss_frostguard_idle.webp",
+   "w": 297,
+   "h": 288,
+   "cols": 4,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    150,
+    268
+   ],
+   "ms": [
+    390,
+    310,
+    240,
+    330
+   ],
+   "loop": true
+  },
+  "walk": {
+   "file": "boss_frostguard_walk.webp",
+   "w": 283,
+   "h": 289,
+   "cols": 3,
+   "n": 6,
+   "pad": 1,
+   "foot": [
+    145,
+    263
+   ],
+   "ms": [
+    110,
+    80,
+    140,
+    110,
+    80,
+    140
+   ],
+   "loop": true,
+   "stride": 0.6
+  },
+  "cast": {
+   "file": "boss_frostguard_cast.webp",
+   "w": 362,
+   "h": 269,
+   "cols": 4,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    226,
+    245
+   ],
+   "ms": [
+    328,
+    472,
+    145,
+    190
+   ],
+   "loop": false,
+   "hit": 2
+  },
+  "hit": {
+   "file": "boss_frostguard_hit.webp",
+   "w": 299,
+   "h": 277,
+   "cols": 4,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    146,
+    255
+   ],
+   "ms": [
+    30,
+    45,
+    40,
+    35
+   ],
+   "loop": false,
+   "hit": 1
+  },
+  "down": {
+   "file": "boss_frostguard_down.webp",
+   "w": 294,
+   "h": 336,
+   "cols": 4,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    150,
+    275
+   ],
+   "ms": [
+    110,
+    170,
+    180,
+    340
+   ],
+   "loop": false
+  }
+ }
+}

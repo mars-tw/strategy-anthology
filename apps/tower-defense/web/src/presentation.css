@@ -1,0 +1,119 @@
+/* R78 · bronze command room. Existing battlefield geometry stays authoritative. */
+:root {
+  --surface-0: #16121c; --surface-1: #251f2e; --surface-2: #312b3a; --surface-3: #3c3745;
+  --ink: #eee9d9; --ink-dim: #c7c2b7; --ink-meta: #a1b1ad;
+  --accent: #c19e66; --gold: #efd28d; --border-soft: #c09c6426; --border-hi: #c4b69348;
+  --shadow-card: inset 0 1px 0 #e3d5b00d, 0 3px 12px #05030940;
+}
+body { background: radial-gradient(ellipse at 50% 0%, #342d3f 0%, #16121c 68%); gap: 6px; }
+h1 { color: #ead8ad; font-family: Georgia, "PMingLiU", serif; font-size: 20px; font-weight: 700;
+  letter-spacing: 4px; text-shadow: 0 2px 6px #0008; }
+.panel-drawer { background: #292433; border-radius: 8px; }
+.panel-drawer summary { color: #e5d8b9; border-bottom-color: #c4b69326; }
+.drawer-body { scrollbar-width: thin; scrollbar-color: #728b81 #231e2d; }
+.next-wave-card, .affix-card { background: #201a2b; border-color: #b9935536; border-radius: 7px; }
+.nw-title, .affix-title, .mission-title { color: var(--gold); }
+.nw-herald { color: #cfbea0; font-weight: 400; }
+.advisor-action span, .nw-meta, .affix-desc, .tower-rec-reason { line-height: 1.6; }
+.operation-panel { padding: 10px; margin-bottom: 8px; border: 1px solid #c4b69348; border-radius: 7px; background: #312c3a; }
+.drawer-body #operationsPanel { order: 11; }
+.op-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.op-header b { color: #efd28d; font-size: 13px; }
+.op-header small { font-size: 10px; color: #cfc9bc; }
+.op-story { color: #cec9bf; font-size: 11px; line-height: 1.6; margin: 6px 0; }
+.op-row { padding: 8px 0; border-top: 1px solid #adbaa62a; }
+.op-row .op-name { display: flex; justify-content: space-between; gap: 5px; font-size: 12px; font-weight: 700; }
+.op-row .op-name small { color: #efd28d; font-size: 10px; white-space: nowrap; }
+.op-row p { margin: 4px 0; font-size: 11px; color: #c8c2b6; line-height: 1.5; }
+.op-row progress { width: 100%; height: 5px; accent-color: #d8c091; display: block; }
+.op-row.completed .op-name { color: #d9c396; } .op-row.missed { opacity: .65; }
+.op-foot { color: #cfcabf; font-size: 10px; line-height: 1.5; margin-top: 7px; }
+.mission-toast, .bond-toast { top: var(--r78-notification-top, 150px); width: max-content; max-width: calc(100vw - 24px);
+  font-size: 12px; line-height: 1.5; animation-duration: var(--toast-lifetime, 2s); }
+.mission-toast[hidden], .bond-toast[hidden] { display: none !important; }
+.wave-report { order: 12; padding: 10px; border: 1px solid #c19f6845; border-radius: 7px; background: #241e2f; }
+.wave-report[hidden] { display: none; }
+.wr-heading { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #d8e4d9; gap: 6px; }
+.wr-heading small { font-size: 10px; color: #efd28d; }
+.wr-metrics { display: grid; grid-template-columns: repeat(3,1fr); gap: 5px; margin: 8px 0; }
+.wr-metrics span { font-size: 10px; color: #ccc5b8; }
+.wr-metrics b { display: block; font-size: 15px; color: #ede3c9; font-variant-numeric: tabular-nums; margin-bottom: 2px; }
+.wr-summary, .wr-advice { font-size: 11px; line-height: 1.6; color: #bfd1c6; }
+.wr-advice { margin-top: 7px; border-top: 1px solid #c4b69328; padding-top: 6px; }
+.wr-advice b { display: block; color: #e9d49b; font-size: 11px; }
+.wr-income { margin-top: 6px; color: #c5b992; font-size: 10px; line-height: 1.5; }
+.map-tactics { order: 13; padding: 10px; border: 1px solid #a7bca946; border-radius: 7px; background: #282231; }
+.map-tactics b { color: #e9d7ad; font-size: 12px; }
+.map-tactics p { margin-top: 6px; color: #cfc9bd; font-size: 11px; line-height: 1.6; }
+.map-tactics .map-beats { margin: 8px 0; display: flex; gap: 4px; flex-wrap: wrap; }
+.map-tactics .map-beats span { font-size: 10px; color: #e6e7c8; background: #393344; border-radius: 4px; padding: 3px 5px; }
+.map-visual { aspect-ratio: 3 / 2; background: #1b1524; }
+.map-visual img { object-fit: contain; }
+.map-visual::after { background: none; }
+.hero-drawer .drawer-body > .drawer-close-btn { order: 0; }
+.hero-drawer #gachaBtn { order: 1; }
+.hero-drawer #gachaMeta { order: 2; }
+.hero-drawer #heroRoster { order: 3; }
+.hero-drawer #deployedHeroes { order: 4; }
+.hero-drawer #beginnerMissions { order: 5; }
+.hero-drawer #heroRoster .hdeploy { min-height: 44px; }
+.expedition-panel { order: 13; border: 1px solid #c4b69355; border-radius: 8px; padding: 10px; background: #2c2537; }
+.expedition-panel[hidden] { display: none; }
+.expedition-panel h3 { color: #ecd4a1; font-size: 13px; }
+.expedition-panel p { font-size: 11px; line-height: 1.5; margin: 6px 0; color: #c3d3c7; }
+.expedition-progress { width: 100%; accent-color: #e2bd75; height: 6px; }
+.owned-relics { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+.owned-relics span { border: 1px solid #bcc5a342; padding: 3px 5px; color: #e0d6b0; background: #201c27; border-radius: 4px; font-size: 10px; }
+.owned-relic { width: 100%; border: 1px solid #bcc5a342; border-radius: 5px; background: #201c27; }
+.owned-relic summary { min-height: 44px; padding: 12px 8px; cursor: pointer; font-size: 11px; color: #e0d6b0; }
+.owned-relic p { padding: 0 8px 8px; }
+.expedition-panel .cycle-status { padding:6px 8px; border-left:3px solid #bb9761; color:#eee1bc; background:#1e1a26; font-size:12px; line-height:1.5; }
+.cycle-status b { display:block; }
+.expedition-panel .cycle-status[data-armed="true"] { border-color:#ebca87; color:#f4ddb0; background:#221833; }
+.contract-options { display: grid; gap: 5px; }
+.contract-option { min-height: 44px; padding: 7px; border: 1px solid #bdae8849; background: #231d2c; color: #e2dfc9; font: inherit; text-align: left; border-radius: 5px; cursor: pointer; }
+.contract-option b { font-size: 11px; } .contract-option small { display: block; font-size: 10px; line-height: 1.4; color: #c9c3b8; margin-top: 2px; }
+.contract-option[aria-pressed="true"] { border-color: #d4b37a; background: #3d4f40; }
+.contract-option:disabled { opacity: .6; cursor: default; }
+.draft-overlay { display: none; position: fixed; inset: 0; z-index: 130; background: #16121ef7; align-items: center; justify-content: center; padding: 16px; }
+.draft-overlay.show { display: flex; }
+.draft-card { width: min(920px,100%); max-height: calc(100dvh - 32px); overflow-y: auto; border: 1px solid #c5ad7c80; border-radius: 14px; background: linear-gradient(140deg,#342e3e,#201a2b); padding: 22px; }
+.draft-kicker { color: #ceb580; font-size: 11px; letter-spacing: .12em; }
+.draft-card h2 { margin: 7px 0; font: 700 24px Georgia,"Microsoft JhengHei",serif; color: #eedcaa; }
+.draft-card > p { font-size: 12px; color: #c9d4c5; line-height: 1.6; }
+.relic-offers { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin: 18px 0; }
+.relic-choice { min-height: 176px; padding: 16px; border: 1px solid #bdaa7966; border-radius: 9px; background: #182f31; color: #eee5cb; font: inherit; text-align: left; cursor: pointer; }
+.relic-choice:hover, .relic-choice:focus-visible { border-color: #ebc983; background: #345149; outline: 2px solid #dbbd8280; outline-offset: 2px; }
+.relic-symbol { display: block; font-size: 28px; margin-bottom: 12px; }
+.relic-choice b { display: block; font-size: 17px; }
+.relic-choice p { margin-top: 9px; color: #bdcec5; font-size: 12px; line-height: 1.6; }
+.draft-skip { min-height: 44px; padding: 7px 16px; border: 1px solid #aebea651; border-radius: 6px; background: #2c2636; color: #d4d9c7; font: inherit; cursor: pointer; }
+@media (max-width: 600px) {
+ .relic-offers { grid-template-columns: 1fr; gap: 8px; margin: 12px 0; }
+ .draft-card { padding: 15px; }
+ .draft-card h2 { font-size: 20px; }
+ .relic-choice { min-height: 100px; padding: 12px; }
+ .relic-symbol { float: left; font-size: 24px; margin: 0 12px 0 0; }
+ .relic-choice b { font-size: 14px; } .relic-choice p { font-size: 11px; margin-top: 5px; }
+}
+@media (min-width: 700px) and (max-height: 480px) {
+ .map-visual { max-height: 105px; }
+ .draft-card { padding: 12px; } .draft-card h2 { font-size: 20px; }
+ .relic-offers { margin: 9px 0; gap: 8px; } .relic-choice { min-height: 128px; padding: 12px; }
+ .relic-choice b { font-size: 14px; } .relic-choice p { font-size: 11px; }
+}
+.mission-toast, .bond-toast { top: auto; bottom: max(6px,env(safe-area-inset-bottom)); pointer-events: none; font-size: 11px; }
+@media (min-width: 901px) {
+  .panel { display: flex; overflow-y: hidden; padding-bottom: 2px; }
+  .panel-drawer { flex: 0 0 auto; }
+  .panel-drawer[open] { flex: 1 1 auto; min-height: 44px; overflow-y: auto; scrollbar-width: thin; }
+  .panel-drawer > summary { position: sticky; top: 0; z-index: 1; background: #2d2737; min-height: 44px; }
+}
+@media (max-width: 900px) {
+  .panel-drawer[open] > .drawer-body { background: linear-gradient(180deg,#312c3a,#1f1929); }
+  h1 { font-size: 16px; letter-spacing: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {  .operation-panel * { transition: none !important; animation: none !important; } }
+/* R85：品牌標誌與建塔列辨識度 */
+.about-game {display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.about-game a {display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;color:#efd8a9;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+#tutorialTitle {font-weight:800;color:#ffedc0;letter-spacing:.06em}

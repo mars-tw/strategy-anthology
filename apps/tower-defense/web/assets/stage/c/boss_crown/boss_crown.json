@@ -1,0 +1,107 @@
+{
+ "id": "boss_crown",
+ "faces": "right",
+ "height": 246,
+ "anims": {
+  "idle": {
+   "file": "boss_crown_idle.webp",
+   "w": 311,
+   "h": 283,
+   "cols": 4,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    155,
+    261
+   ],
+   "ms": [
+    390,
+    310,
+    240,
+    330
+   ],
+   "loop": true
+  },
+  "walk": {
+   "file": "boss_crown_walk.webp",
+   "w": 276,
+   "h": 280,
+   "cols": 3,
+   "n": 6,
+   "pad": 1,
+   "foot": [
+    138,
+    255
+   ],
+   "ms": [
+    110,
+    80,
+    140,
+    110,
+    80,
+    140
+   ],
+   "loop": true,
+   "stride": 0.6
+  },
+  "cast": {
+   "file": "boss_crown_cast.webp",
+   "w": 342,
+   "h": 289,
+   "cols": 4,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    155,
+    266
+   ],
+   "ms": [
+    492,
+    708,
+    145,
+    190
+   ],
+   "loop": false,
+   "hit": 2
+  },
+  "hit": {
+   "file": "boss_crown_hit.webp",
+   "w": 311,
+   "h": 285,
+   "cols": 4,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    154,
+    265
+   ],
+   "ms": [
+    30,
+    45,
+    40,
+    35
+   ],
+   "loop": false,
+   "hit": 1
+  },
+  "down": {
+   "file": "boss_crown_down.webp",
+   "w": 329,
+   "h": 307,
+   "cols": 4,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    155,
+    256
+   ],
+   "ms": [
+    110,
+    170,
+    180,
+    340
+   ],
+   "loop": false
+  }
+ }
+}

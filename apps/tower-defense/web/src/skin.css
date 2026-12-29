@@ -1,0 +1,26 @@
+/* 全部頁面共用的外皮：紫漆底、銅邊、紅木牌、圓銅鈕。版面在各頁自己的檔案，這裡只管長相。 */
+:root {--lac:linear-gradient(#352848,#1b1429);--amber:linear-gradient(#a8692a,#5e2d10);--rim:inset 0 0 0 1.5px #7c6440;--rim-on:inset 0 0 0 2px #ffdc94}
+/* 主要動作：每頁只有一顆，用跟主城一樣的紅木牌 */
+#journey #journeyStart,#mhHeroes .hh-bottom button.hh-summon,#overlay .spoils-path:not(.has-next) #restartBtn,#overlay .spoils-board .spoils-path #nextExpeditionBtn,#gachaOverlay #revealOk,#journeyPrompt button:first-of-type,#tutorial .tutorial-actions #tutorialNext {
+  min-height:60px;border:0;border-radius:0;box-shadow:none;color:#fff3cf;font-weight:900;font-size:19px;text-shadow:0 2px 4px #000;background:url(../assets/stage/ui/button.webp) center/104% 118% no-repeat}
+#mhHeroes .hh-bottom button.hh-summon :is(strong,span,b) {color:#fff3cf;background:none}
+#mhHeroes .hh-bottom button.hh-summon:disabled {filter:saturate(.35) brightness(.7)}
+/* 其他按鈕：紫漆銅邊；選中的變琥珀 */
+#journey :is(.journey-numbers,.journey-style,.repeat-count) button,#journey select,#settingsOverlay button,#settingsOverlay .save-code,#settingsOverlay label:has(input[type=checkbox]),#growthHost button,#overlay .spoils-board button,#journeyPrompt button:not(:first-of-type),#tutorial .tutorial-actions button:not(#tutorialNext),#progressOverlay button,#codexOverlay button,.journey-earned button,.hdeploy,.panel-drawer button,#enemyCodex .ec-play,#heroDrill .drill-keys button {
+  border:0;border-radius:10px;color:#f3e6cc;background:var(--lac);box-shadow:var(--rim)}
+:is(#journey,#settingsOverlay,#growthHost,#progressOverlay,#codexOverlay,#mhHeroes) button:is([aria-pressed=true],.on,.active,[aria-selected=true]) {color:#fff3cf;background:var(--amber);box-shadow:var(--rim-on)}
+#journey .journey-numbers button[aria-pressed=true] small {color:#ffe9bd}
+:is(#journey,#settingsOverlay,#growthHost,#overlay) button:disabled {opacity:.5}
+/* 圓銅鈕：關閉、左右換頁、說明 */
+#journey .journey-close,#settingsOverlay #settingsClose,#progressOverlay #progressClose,#codexOverlay #codexClose,#heroDetailClose,.drawer-close-btn,#journey .journey-mapbar button,#mhRoot .mh-end-map button,#enemyCodex .ec-turn,#enemyCodex header [data-close],#heroDrill header button {
+  width:48px;min-width:48px;height:48px;min-height:48px;padding:0;border:0;border-radius:50%;box-shadow:none;font-size:0;color:transparent;background:url(../assets/stage/ui/ic_close.webp) center/100% 100% no-repeat}
+#journey .journey-mapbar button:first-child,#mhRoot .mh-end-map button:first-child,#enemyCodex .ec-turn[data-step="-1"] {background-image:url(../assets/stage/ui/ic_prev.webp)}
+#journey .journey-mapbar button:last-child,#mhRoot .mh-end-map button:last-child,#enemyCodex .ec-turn[data-step="1"] {background-image:url(../assets/stage/ui/ic_next.webp)}
+#mhRoot .mh-top #mhBack {width:48px;height:48px;background:url(../assets/stage/ui/ic_back.webp) center/100% 100% no-repeat}#mhRoot .mh-top #mhBack[hidden] {display:none}
+/* 卡片和面板 */
+#settingsOverlay .settings-section,#growthHost :is(.growth-card,.growth-feature,.growth-guardian,.growth-timeline,.growth-wallet),#journeyPrompt,#overlay .spoils-board,.tutorial-card,.codex-card,.progress-card,.hero-detail-card,.panel-drawer[open] .drawer-body,.draft-card {
+  border:0;border-radius:14px;background:linear-gradient(rgba(46,34,66,.94),rgba(20,14,32,.96));box-shadow:inset 0 0 0 1.5px #8a6a3c,0 14px 40px rgba(0,0,0,.5)}
+#settingsOverlay input[type=range] {accent-color:#d99a45}#settingsOverlay input[type=checkbox] {accent-color:#c9812f;width:22px;height:22px}
+#journey .journey-map-art,#journey .journey-goal {border-color:#b98338}
+#journey .journey-numbers button:last-child:not([aria-pressed=true]) {background:linear-gradient(#5b2530,#2a1018)}
+:is(#journey,#settingsOverlay,#mhHeroes,#progressOverlay,#codexOverlay,#tutorial,#journeyPrompt) :is(h2,h3) {color:#ffe3a3;font-weight:900}

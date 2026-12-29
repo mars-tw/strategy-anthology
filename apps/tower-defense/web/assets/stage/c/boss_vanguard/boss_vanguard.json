@@ -1,0 +1,107 @@
+{
+ "id": "boss_vanguard",
+ "faces": "left",
+ "height": 244,
+ "anims": {
+  "idle": {
+   "file": "boss_vanguard_idle.webp",
+   "w": 316,
+   "h": 291,
+   "cols": 4,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    154,
+    272
+   ],
+   "ms": [
+    390,
+    310,
+    240,
+    330
+   ],
+   "loop": true
+  },
+  "walk": {
+   "file": "boss_vanguard_walk.webp",
+   "w": 278,
+   "h": 278,
+   "cols": 3,
+   "n": 6,
+   "pad": 1,
+   "foot": [
+    144,
+    261
+   ],
+   "ms": [
+    110,
+    80,
+    140,
+    110,
+    80,
+    140
+   ],
+   "loop": true,
+   "stride": 0.6
+  },
+  "cast": {
+   "file": "boss_vanguard_cast.webp",
+   "w": 346,
+   "h": 270,
+   "cols": 4,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    193,
+    249
+   ],
+   "ms": [
+    205,
+    295,
+    145,
+    190
+   ],
+   "loop": false,
+   "hit": 2
+  },
+  "hit": {
+   "file": "boss_vanguard_hit.webp",
+   "w": 312,
+   "h": 293,
+   "cols": 4,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    150,
+    272
+   ],
+   "ms": [
+    30,
+    45,
+    40,
+    35
+   ],
+   "loop": false,
+   "hit": 1
+  },
+  "down": {
+   "file": "boss_vanguard_down.webp",
+   "w": 322,
+   "h": 326,
+   "cols": 4,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    149,
+    263
+   ],
+   "ms": [
+    110,
+    170,
+    180,
+    340
+   ],
+   "loop": false
+  }
+ }
+}

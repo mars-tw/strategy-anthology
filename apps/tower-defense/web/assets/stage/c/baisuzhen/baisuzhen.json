@@ -1,0 +1,121 @@
+{
+ "id": "baisuzhen",
+ "anims": {
+  "idle": {
+   "w": 270,
+   "h": 278,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    135,
+    269
+   ],
+   "ms": [
+    460,
+    345,
+    110,
+    375
+   ],
+   "loop": true,
+   "file": "baisuzhen_idle.webp"
+  },
+  "attack": {
+   "w": 290,
+   "h": 272,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    155,
+    263
+   ],
+   "ms": [
+    115,
+    75,
+    110,
+    145
+   ],
+   "loop": false,
+   "file": "baisuzhen_attack.webp",
+   "hit": 2
+  },
+  "cast": {
+   "w": 420,
+   "h": 279,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    257,
+    269
+   ],
+   "ms": [
+    140,
+    180,
+    130,
+    210
+   ],
+   "loop": false,
+   "file": "baisuzhen_cast.webp",
+   "hit": 2
+  },
+  "hit": {
+   "w": 268,
+   "h": 281,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    139,
+    272
+   ],
+   "ms": [
+    60,
+    95,
+    130,
+    115
+   ],
+   "loop": false,
+   "file": "baisuzhen_hit.webp"
+  },
+  "leap": {
+   "w": 285,
+   "h": 279,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    168,
+    270
+   ],
+   "ms": [
+    70,
+    85,
+    90,
+    75
+   ],
+   "loop": false,
+   "file": "baisuzhen_leap.webp"
+  },
+  "down": {
+   "w": 277,
+   "h": 277,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    142,
+    268
+   ],
+   "ms": [
+    100,
+    135,
+    155,
+    450
+   ],
+   "loop": false,
+   "file": "baisuzhen_down.webp"
+  }
+ }
+}

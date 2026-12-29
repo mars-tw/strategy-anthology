@@ -1,0 +1,121 @@
+{
+ "id": "zhongkui",
+ "anims": {
+  "idle": {
+   "w": 277,
+   "h": 280,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    133,
+    270
+   ],
+   "ms": [
+    460,
+    345,
+    110,
+    375
+   ],
+   "loop": true,
+   "file": "zhongkui_idle.webp"
+  },
+  "attack": {
+   "w": 344,
+   "h": 294,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    179,
+    284
+   ],
+   "ms": [
+    115,
+    75,
+    110,
+    145
+   ],
+   "loop": false,
+   "file": "zhongkui_attack.webp",
+   "hit": 2
+  },
+  "cast": {
+   "w": 292,
+   "h": 294,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    141,
+    284
+   ],
+   "ms": [
+    140,
+    180,
+    130,
+    210
+   ],
+   "loop": false,
+   "file": "zhongkui_cast.webp",
+   "hit": 2
+  },
+  "hit": {
+   "w": 287,
+   "h": 295,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    142,
+    285
+   ],
+   "ms": [
+    60,
+    95,
+    130,
+    115
+   ],
+   "loop": false,
+   "file": "zhongkui_hit.webp"
+  },
+  "leap": {
+   "w": 344,
+   "h": 311,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    188,
+    302
+   ],
+   "ms": [
+    70,
+    85,
+    90,
+    75
+   ],
+   "loop": false,
+   "file": "zhongkui_leap.webp"
+  },
+  "down": {
+   "w": 317,
+   "h": 273,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    137,
+    264
+   ],
+   "ms": [
+    100,
+    135,
+    155,
+    450
+   ],
+   "loop": false,
+   "file": "zhongkui_down.webp"
+  }
+ }
+}

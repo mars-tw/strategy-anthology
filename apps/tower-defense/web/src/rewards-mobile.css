@@ -1,0 +1,287 @@
+/* End-of-battle, summon and blessing views. Raster art is provided by img elements. */
+#overlay, #gachaOverlay, #relicOverlay {
+  --rm-navy:#0d192b; --rm-gold:#ffda87; --rm-mint:#8cefce; --rm-pale:#f5f0d7;
+  --rm-edge:#a47a42; --rm-stroke:#355771;
+  --rm-panel:linear-gradient(163deg,#1b3853 0%,#112741 36%,#0d1e33 90%);
+  --rm-button:linear-gradient(#ffdf8d 0%,#f8c36a 53%,#f2ac4a 54%,#e99c3b);
+  --rm-pad:clamp(10px,2.5vmin,24px);
+  color:var(--rm-pale);
+  font-family:"Microsoft JhengHei","PingFang TC",system-ui,sans-serif;
+  -webkit-tap-highlight-color:transparent;
+  background:radial-gradient(ellipse at 50% 30%,#24496bd9,#0d192bf7 75%);
+  padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right))
+          max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+  overflow:hidden;
+}
+#overlay.show, #overlay.campaign-result.show, #gachaOverlay.show, #relicOverlay.show {
+  display:grid; grid-template: minmax(0,1fr)/minmax(0,1fr); place-items:center;
+  justify-content:center; gap:0; align-content:center;
+}
+#overlay::before, #overlay::after { display:none; }
+#overlay.show { overflow-y:auto; }
+:is(#overlay,#gachaOverlay,#relicOverlay) img { display:block; object-fit:contain; pointer-events:none; }
+:is(#overlay,#gachaOverlay,#relicOverlay) button {
+  touch-action:manipulation; font:700 15px/1.3 "Microsoft JhengHei","PingFang TC",system-ui,sans-serif;
+  min-height:46px; min-width:0; padding:7px 9px;
+  border-radius:8px; border:1px solid #8c6d39; border-bottom:3px solid #120c1c;
+  background:linear-gradient(#41305d,#302149); color:#f2f4ee;
+  box-shadow:inset 0 1px #ffffff18,inset 0 -1px #836636; cursor:pointer;
+}
+:is(#overlay,#gachaOverlay,#relicOverlay) button:active:not(:disabled) {filter:brightness(1.18);transform:translateY(1px)}
+:is(#overlay,#gachaOverlay,#relicOverlay) button:focus-visible, #chest:focus-visible, #metaResult summary:focus-visible {
+  outline:2px solid var(--rm-mint);outline-offset:-3px
+}
+:is(#overlay,#gachaOverlay,#relicOverlay) [hidden] {display:none!important}
+#overlay .spoils-board,#relicOverlay .draft-card,#gachaOverlay .gacha-stage {
+  --cut:12px; --line:linear-gradient(#ffe6a6,#b88539);
+  position:relative; isolation:isolate;
+  box-shadow:0 0 0 2px #120c1c,0 15px 40px #08050d6b,inset 0 0 0 4px #160e23,inset 0 0 0 5px #584971;
+  border:1px solid var(--rm-edge); background:var(--rm-panel);border-radius:11px;
+  padding:clamp(16px,3.4vmin,28px);
+}
+#overlay .spoils-board::before, #relicOverlay .draft-card::before, #gachaOverlay .gacha-stage::before {
+  content:"";position:absolute;inset:3px;border-radius:6px;pointer-events:none;
+  background:var(--line) top left,var(--line) top right,var(--line) bottom left,var(--line) bottom right;
+  background-size:var(--cut) var(--cut);background-repeat:no-repeat;
+  mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0) border-box;
+  mask-composite:exclude;
+  border:3px solid transparent;
+}
+#overlay .spoils-board {
+  box-sizing:border-box;display:grid;gap:clamp(7px,1.25dvh,15px);
+  width:min(100%,540px);height:min(100%,700px);
+  grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto;
+  text-align:center;
+}
+#overlay .spoils-board .spoils-top {grid-row:1;grid-column:1}
+#overlay .spoils-board .res {grid-row:2;grid-column:1}
+#overlay .spoils-top {
+  display:flex; align-items:center; justify-content:center; gap:14px; min-width:0;
+  padding-block:4px;
+}
+#overlay .spoils-crest {
+  width:clamp(54px,11dvh,92px);aspect-ratio:1;filter:drop-shadow(0 3px 0 #0e0a16) drop-shadow(0 0 17px #ffbd413d)
+}
+#overlay .spoils-title { text-align:left; }
+#overlay .spoils-mode {font-size:clamp(11px,2.9vw,14px);letter-spacing:.06em;color:var(--rm-mint);font-weight:700}
+#overlay .spoils-top #resultTitle {
+  margin:5px 0 0;color:var(--rm-gold);font-size:clamp(21px,5.7vw,31px);
+  font-weight:900;line-height:1.2;letter-spacing:.025em;text-shadow:0 3px #572e1c;
+}
+#overlay .defeated .spoils-top #resultTitle {color:#ffb0a4;text-shadow:0 3px #5a2024}
+#overlay .spoils-board .res {
+  display:flex;align-items:stretch;justify-content:space-evenly;padding:8px 0;
+  background:#170f249e; border-block:1px solid #5e4e79; color:#fcf4e6;
+}
+#overlay .spoils-metric {display:flex;justify-content:center;align-items:center;gap:7px;flex:1}
+#overlay .spoils-metric + .spoils-metric {border-left:1px solid #4a3b65}
+#overlay .spoils-metric img {width:23px;height:23px}
+#overlay .spoils-metric span:first-of-type {font-size:13px;color:#ecdab5}
+#overlay .spoils-metric span:last-of-type {font:800 clamp(19px,4.6vw,24px)/1.18 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#overlay .spoils-board #metaResult {
+  grid-column:1; grid-row:3; width:auto; max-height:none;align-self:stretch;min-height:0;
+  display:flex;flex-flow:column nowrap;align-items:stretch;gap:9px;padding:2px 1px 6px;
+  overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#5e4b7e #180f26;
+  color:#ede2cd;font-size:14px;line-height:1.45;
+}
+#metaResult > * { flex:none; }
+#overlay .spoils-loot {display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-block:auto 0;}
+#overlay .spoils-tile {
+  flex:1 0 75px;max-width:130px;display:grid;place-items:center;gap:2px;
+  border:1px solid #896a38;border-radius:8px;position:relative;padding:8px 3px 7px;
+  box-shadow:inset 0 0 0 2px #181027;
+  background:radial-gradient(ellipse at 50% 27%,#55407a 0,#2f204a 56%,#271a3e 100%);
+}
+#overlay .spoils-tile img {
+  width:clamp(39px,7.8dvh,66px);aspect-ratio:1;filter:drop-shadow(0 3px 0 #140d20);
+}
+#overlay .spoils-tile strong {font:800 clamp(18px,4.6vw,22px)/1.15 system-ui,sans-serif;color:#ffdc89}
+#overlay .spoils-tile span {color:#f7e9cd;font-weight:700;font-size:12px}
+#overlay .spoils-highlight {display:grid;gap:5px}
+#overlay .spoils-highlight .spoils-summary {width:auto;font-size:13px;line-height:1.45;color:#ffe5a2}
+#overlay .spoils-highlight .spoils-summary div:empty {display:none}
+#overlay .spoils-highlight .run-review {
+  padding:8px 12px; width:100%;text-align:left; margin:0; gap:3px;
+  border:1px solid #3e2f59;border-left:3px solid #ba9456;border-radius:5px;
+  color:#e6dcc7;background:#23173891;font-size:13px;
+}
+#overlay .run-review .rr-title {color:var(--rm-mint);font-size:13px}
+#overlay .run-review b {color:#faf2e1}
+#overlay .spoils-detail {margin-bottom:auto;border-top:1px solid #4c3e65}
+#overlay .spoils-detail summary {
+  display:flex;align-items:center;justify-content:center;gap:8px;color:#f6e4c0;
+  cursor:pointer;min-height:44px;list-style:none;font-size:14px;font-weight:700;
+}
+#overlay .spoils-detail summary::-webkit-details-marker {display:none}
+#overlay .spoils-detail summary::after {content:"";width:7px;height:7px;border:2px solid #e3cea4;border-top:0;border-left:0;transform:rotate(45deg);margin-bottom:5px}
+#overlay .spoils-detail[open] summary::after {transform:rotate(225deg);margin:5px 0 0}
+#overlay .spoils-detail > div {margin:5px auto;font-size:13px}
+#overlay .spoils-detail .owned-relics {justify-content:center}
+#overlay .spoils-detail .owned-relics span {font-size:12px;color:#efd6a4;border-color:#4c4062;background:#231738}
+#overlay .spoils-detail .hook,#overlay .spoils-detail .diff-tag {display:none}
+#overlay .spoils-detail .share-row {display:flex;justify-content:center}
+#overlay .spoils-detail .share-btn {
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+  padding:6px 10px;border:1px solid #5e4c7c;border-radius:6px;background:#27193e;color:#eee2cb;font-size:13px;
+}
+#overlay .spoils-detail .settled-souls,#overlay .spoils-detail .unlock-list {color:#ffda8e}
+#overlay .spoils-detail .hero-growth {background:#281a40;color:#f8e9cc;border-color:#513f70}
+#overlay .spoils-actions {display:grid;align-content:end;gap:7px;min-width:0}
+#overlay .spoils-path,#overlay .spoils-secondary {display:flex;gap:8px;min-width:0}
+#overlay .spoils-actions button {flex:1;min-width:0;min-height:46px;width:auto;margin:0}
+#overlay .spoils-extra:empty {display:none}
+#overlay .spoils-extra {display:flex}
+#overlay .spoils-extra .journey-earned {display:flex;width:100%}
+#overlay .spoils-extra .journey-earned:empty {display:none}
+#overlay .spoils-extra button {color:var(--rm-mint);background:#26193c;border-color:#564279}
+#overlay .spoils-actions #deathCtaBtn {
+  color:#f2dbae;background:linear-gradient(#35264f,#261a3c);border-color:#8c6d39;border-bottom-color:#170f25;
+}
+#overlay .spoils-actions #stopChain {background:#503029;color:#ffdcc3;border-color:#ad6946}
+#overlay .spoils-secondary button {background:#1b112b;color:#efdebb;border:1px solid #564673;box-shadow:none;font-size:14px}
+#overlay .spoils-path.has-next #restartBtn {flex:.73;}
+#overlay .spoils-path button {min-height:52px}
+#overlay .spoils-path:not(.has-next) #restartBtn, #overlay .spoils-board .spoils-path #nextExpeditionBtn, #gachaOverlay #revealOk {
+  order:0;
+  background:var(--rm-button);border:1px solid #fff0ad;border-bottom:4px solid #99511d;
+  box-shadow:inset 0 2px #fff2bb,0 3px 0 #140d21; color:#372311;font-size:17px;letter-spacing:.04em;font-weight:900;
+}
+/* A steady tap area holds the animated chest. Hero art is never stretched. */
+#gachaOverlay .gacha-stage {
+  width:min(100%,400px);max-height:100%;padding:clamp(16px,4vmin,30px);overflow:auto;
+  background:radial-gradient(ellipse at 50% 25%,#453364,#26193d 58%,#191028);
+}
+#gachaOverlay #chest {animation:none;transform:none;padding:clamp(12px,4dvh,36px) 0;line-height:1.3}
+#gachaOverlay #chest.opening { pointer-events:none; }
+#gachaOverlay .summon-title {font-size:23px;font-weight:900;letter-spacing:.12em;color:#ffe3a2;text-shadow:0 3px #492f1e}
+#gachaOverlay .chest-body {
+  margin:clamp(14px,6dvh,53px) auto;filter:drop-shadow(0 6px 0 #130c1f) drop-shadow(0 0 19px #fac45e6e);
+  width:clamp(102px,24dvh,180px);animation:rm-hover 2.3s ease-in-out infinite;
+}
+#gachaOverlay .chest-body img {width:100%;aspect-ratio:1}
+#gachaOverlay #chest.opening .chest-body {animation:chestShake .5s ease,chestPop .4s ease .5s forwards}
+#gachaOverlay .chest-hint {margin:0;color:var(--rm-mint);font-size:16px;letter-spacing:.12em}
+#gachaOverlay .reveal.show {
+  display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;
+  align-items:center;gap:clamp(7px,1.75dvh,15px);isolation:isolate;
+}
+#gachaOverlay .reveal-beam {
+  top:34%;width:80%;height:auto;max-height:76%;aspect-ratio:1;z-index:-1;
+  background:radial-gradient(circle,var(--rev-glow,#ffcb60aa),transparent 70%);
+}
+#gachaOverlay .reveal-hero {font-size:0;filter:drop-shadow(0 4px #130c1f) drop-shadow(0 0 18px var(--rev-glow))}
+#gachaOverlay .reveal-hero img {width:clamp(138px,29dvh,236px);height:auto;aspect-ratio:1;}
+#gachaOverlay .summon-badge {
+  padding:4px 14px;border-radius:5px;background:#2a1d3f;color:#f4ddb0;
+  font-size:14px;font-weight:800;letter-spacing:.04em;border:1px solid #584081;
+}
+#gachaOverlay .reveal-name {font-size:clamp(24px,5.7vw,32px);line-height:1.15;letter-spacing:.09em;color:#ffeab3;text-shadow:0 3px #433024}
+#gachaOverlay .reveal-rarity {display:grid;justify-items:center;gap:6px;color:#bad5e9;font-size:15px;letter-spacing:.05em}
+#gachaOverlay .summon-stars {display:flex;gap:6px;}
+#gachaOverlay .summon-stars img {width:24px;height:24px}
+#gachaOverlay .reveal-quote {font-size:15px;color:#eee6d7;line-height:1.55;padding:0 6px}
+#gachaOverlay #revealOk {min-height:50px;margin:6px 0 0;width:100%;max-width:324px}
+@keyframes rm-hover {0%,100%{filter:drop-shadow(0 6px 0 #130c1f) drop-shadow(0 0 12px #fac45e54)} 50%{filter:drop-shadow(0 6px 0 #130c1f) drop-shadow(0 0 23px #ffcc61a1)}}
+/* The three choices stay independent touch targets, with space for the full effect. */
+#relicOverlay .draft-card {
+  width:min(100%,940px);max-height:100%;overflow-y:auto;
+  display:grid;gap:clamp(7px,1.5dvh,15px);text-align:center;
+}
+#relicOverlay .draft-kicker {color:var(--rm-mint);font-size:13px;letter-spacing:.14em;font-weight:800}
+#relicOverlay #relicTitle {margin:0;color:var(--rm-gold);font:900 clamp(18px,4.6vw,25px)/1.3 "Microsoft JhengHei",system-ui,sans-serif}
+#relicOverlay #relicHint {margin:0 auto;max-width:680px;font-size:13px;line-height:1.5;color:#e8dabe}
+#relicOverlay #relicOffers {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:4px 0}
+#relicOverlay .relic-choice {
+  display:flex;flex-flow:column nowrap;align-items:center;justify-content:flex-start;gap:10px;
+  margin:0;padding:clamp(11px,2.6vw,22px) 12px;min-height:0; border:1px solid #627e93;
+  border-radius:9px;box-shadow:inset 0 0 0 3px #0c1c31,0 4px 0 #071427;
+  background:linear-gradient(#254862,#172e47 69%);text-align:center;color:#ffde95;
+}
+#relicOverlay .relic-choice:focus-visible,#relicOverlay .relic-choice:active {
+  border-color:#ffe496;background:linear-gradient(#325b70,#1d4352);outline:2px solid #dfbb73;outline-offset:-4px;
+}
+#relicOverlay .relic-symbol {
+  margin:0;display:grid;place-items:center;float:none;border-radius:9px;
+  width:clamp(60px,10vw,102px);aspect-ratio:1;
+  background:radial-gradient(circle,#5b487b8c,#1e1330);border:1px solid #91703b;box-shadow:inset 0 0 0 2px #241739;
+}
+#relicOverlay .relic-symbol img {width:84%;height:84%;filter:drop-shadow(0 3px #140d1f)}
+#relicOverlay .relic-choice b {font-size:clamp(16px,2.9vw,20px);line-height:1.25}
+#relicOverlay .relic-choice p {margin:0;color:#d8e8ef;font-size:14px;font-weight:500;line-height:1.5}
+#relicOverlay .relic-choice p::first-line {color:#8de8d5;font-weight:800}
+#relicOverlay #relicSkipBtn {justify-self:center;width:min(100%,260px);font-size:14px;color:#f4ebd9}
+@media (max-width:640px) and (orientation:portrait), (max-width:539px) {
+  #relicOverlay .draft-card {padding:15px 12px;gap:8px}
+  #relicOverlay #relicOffers {grid-template-columns:1fr;gap:8px}
+  #relicOverlay .relic-choice {display:grid;grid-template-columns:62px minmax(0,1fr);gap:2px 11px;justify-items:start;padding:10px 12px;text-align:left}
+  #relicOverlay .relic-symbol {grid-row:1/3;width:62px;align-self:center}
+  #relicOverlay .relic-choice p {font-size:13px}
+}
+@media (orientation:landscape) and (min-width:540px) {
+  #overlay .spoils-board {
+    width:min(100%,960px);height:min(100%,480px);
+    grid-template-columns:minmax(0,1.3fr) minmax(218px,1fr);grid-template-rows:auto auto minmax(0,1fr);
+    column-gap:clamp(18px,4vw,38px);
+  }
+  #overlay .spoils-actions {grid-column:2;grid-row:1/-1;align-self:center;gap:10px}
+  #overlay .spoils-path {flex-direction:column}
+  #overlay .spoils-secondary {flex-flow:row nowrap}
+  #overlay .spoils-path.has-next #restartBtn {flex:auto}
+  #gachaOverlay .gacha-stage {width:min(100%,680px)}
+  #gachaOverlay .reveal.show {grid-template-columns:minmax(0,45%) minmax(0,1fr);column-gap:20px}
+  #gachaOverlay .reveal-beam {left:24%;top:50%;width:45%}
+  #gachaOverlay .reveal-hero {grid-column:1;grid-row:1/6}
+  #gachaOverlay .reveal-hero img {width:clamp(136px,min(35vw,58dvh),244px)}
+  #gachaOverlay .reveal > :not(.reveal-hero,.reveal-beam) { grid-column:2 }
+  #gachaOverlay .reveal-quote {max-width:100%;font-size:14px}
+}
+@media (max-height:535px) and (orientation:landscape) {
+  #overlay .spoils-board,#gachaOverlay .gacha-stage,#relicOverlay .draft-card {padding:13px 15px}
+  #overlay .spoils-board {row-gap:5px}
+  #overlay .spoils-top {gap:9px;padding:0}
+  #overlay .spoils-top #resultTitle {font-size:20px}
+  #overlay .spoils-mode {font-size:11px}
+  #overlay .spoils-crest {width:46px}
+  #overlay .spoils-metric img {width:19px;height:19px}
+  #overlay .spoils-metric span:last-of-type {font-size:17px}
+  #overlay .spoils-metric span:first-of-type {font-size:12px}
+  #overlay .spoils-board .res {padding:5px 0}
+  #overlay .spoils-actions {gap:7px}
+  #overlay .spoils-actions button {font-size:14px;min-height:44px;padding:6px 5px}
+  #overlay .spoils-tile {padding:5px 2px;flex-basis:68px}
+  #overlay .spoils-tile img {width:35px}
+  #overlay .spoils-tile strong {font-size:17px}
+  #overlay .spoils-board #metaResult {gap:6px;padding-bottom:0}
+  #overlay .spoils-highlight .run-review {padding:4px 9px;gap:1px}
+  #overlay .spoils-highlight .run-review b,#overlay .rr-title {font-size:12px}
+  #gachaOverlay #chest {padding-block:6px}
+  #gachaOverlay .chest-body {width:clamp(90px,32dvh,150px);margin-block:16px}
+  #gachaOverlay .reveal.show {gap:6px 14px}
+  #gachaOverlay .reveal-name {font-size:23px}
+  #gachaOverlay .reveal-rarity {font-size:14px;gap:3px}
+  #gachaOverlay .summon-stars img {width:19px;height:19px}
+  #gachaOverlay #revealOk {min-height:46px;margin-top:2px}
+  #relicOverlay .draft-card {gap:5px}
+  #relicOverlay .draft-kicker {display:none}
+  #relicOverlay #relicTitle {font-size:18px}
+  #relicOverlay #relicHint {font-size:12px;line-height:1.35}
+  #relicOverlay #relicOffers {gap:7px}
+  #relicOverlay .relic-choice {padding:8px;gap:4px}
+  #relicOverlay .relic-symbol {width:48px}
+  #relicOverlay .relic-choice b {font-size:16px}
+  #relicOverlay .relic-choice p {font-size:12px;line-height:1.4}
+  #relicOverlay #relicSkipBtn {min-height:44px}
+}
+@media (max-height:680px) and (orientation:portrait) {
+  #overlay .spoils-actions button {min-height:44px}
+  #overlay .spoils-top {padding-block:0}
+  #overlay .spoils-tile {padding-block:6px}
+  #overlay .spoils-highlight .run-review {padding-block:5px}
+  #relicOverlay #relicHint {font-size:12px}
+  #relicOverlay .relic-choice {padding:8px 10px}
+  #relicOverlay .relic-choice p {font-size:12px;line-height:1.38}
+  #gachaOverlay .reveal-hero img {width:min(42vw,29dvh)}
+}
+@media (prefers-reduced-motion: reduce) {
+  #gachaOverlay .chest-body, #gachaOverlay #chest.opening .chest-body, #gachaOverlay #revealBeam, #gachaOverlay #revealHero {animation:none}
+}

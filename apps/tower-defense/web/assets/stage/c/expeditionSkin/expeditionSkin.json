@@ -1,0 +1,121 @@
+{
+ "id": "expeditionSkin",
+ "anims": {
+  "idle": {
+   "w": 279,
+   "h": 282,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    140,
+    273
+   ],
+   "ms": [
+    460,
+    345,
+    110,
+    375
+   ],
+   "loop": true,
+   "file": "expeditionSkin_idle.webp"
+  },
+  "attack": {
+   "w": 309,
+   "h": 273,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    173,
+    264
+   ],
+   "ms": [
+    115,
+    75,
+    110,
+    145
+   ],
+   "loop": false,
+   "file": "expeditionSkin_attack.webp",
+   "hit": 2
+  },
+  "cast": {
+   "w": 296,
+   "h": 274,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    155,
+    265
+   ],
+   "ms": [
+    140,
+    180,
+    130,
+    210
+   ],
+   "loop": false,
+   "file": "expeditionSkin_cast.webp",
+   "hit": 2
+  },
+  "hit": {
+   "w": 295,
+   "h": 269,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    156,
+    260
+   ],
+   "ms": [
+    60,
+    95,
+    130,
+    115
+   ],
+   "loop": false,
+   "file": "expeditionSkin_hit.webp"
+  },
+  "leap": {
+   "w": 302,
+   "h": 291,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    151,
+    282
+   ],
+   "ms": [
+    70,
+    85,
+    90,
+    75
+   ],
+   "loop": false,
+   "file": "expeditionSkin_leap.webp"
+  },
+  "down": {
+   "w": 285,
+   "h": 250,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    143,
+    241
+   ],
+   "ms": [
+    100,
+    135,
+    155,
+    450
+   ],
+   "loop": false,
+   "file": "expeditionSkin_down.webp"
+  }
+ }
+}

@@ -1,0 +1,121 @@
+{
+ "id": "expeditionHero",
+ "anims": {
+  "idle": {
+   "w": 275,
+   "h": 284,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    133,
+    275
+   ],
+   "ms": [
+    460,
+    345,
+    110,
+    375
+   ],
+   "loop": true,
+   "file": "expeditionHero_idle.webp"
+  },
+  "attack": {
+   "w": 309,
+   "h": 259,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    184,
+    250
+   ],
+   "ms": [
+    115,
+    75,
+    110,
+    145
+   ],
+   "loop": false,
+   "file": "expeditionHero_attack.webp",
+   "hit": 2
+  },
+  "cast": {
+   "w": 290,
+   "h": 287,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    144,
+    278
+   ],
+   "ms": [
+    140,
+    180,
+    130,
+    210
+   ],
+   "loop": false,
+   "file": "expeditionHero_cast.webp",
+   "hit": 2
+  },
+  "hit": {
+   "w": 293,
+   "h": 265,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    156,
+    256
+   ],
+   "ms": [
+    60,
+    95,
+    130,
+    115
+   ],
+   "loop": false,
+   "file": "expeditionHero_hit.webp"
+  },
+  "leap": {
+   "w": 325,
+   "h": 297,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    172,
+    288
+   ],
+   "ms": [
+    70,
+    85,
+    90,
+    75
+   ],
+   "loop": false,
+   "file": "expeditionHero_leap.webp"
+  },
+  "down": {
+   "w": 300,
+   "h": 251,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    155,
+    242
+   ],
+   "ms": [
+    100,
+    135,
+    155,
+    450
+   ],
+   "loop": false,
+   "file": "expeditionHero_down.webp"
+  }
+ }
+}

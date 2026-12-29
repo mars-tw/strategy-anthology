@@ -1,0 +1,107 @@
+{
+ "id": "boss_mist",
+ "faces": "left",
+ "height": 250,
+ "anims": {
+  "idle": {
+   "file": "boss_mist_idle.webp",
+   "w": 310,
+   "h": 281,
+   "cols": 4,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    160,
+    261
+   ],
+   "ms": [
+    390,
+    310,
+    240,
+    330
+   ],
+   "loop": true
+  },
+  "walk": {
+   "file": "boss_mist_walk.webp",
+   "w": 278,
+   "h": 282,
+   "cols": 3,
+   "n": 6,
+   "pad": 1,
+   "foot": [
+    143,
+    257
+   ],
+   "ms": [
+    110,
+    80,
+    140,
+    110,
+    80,
+    140
+   ],
+   "loop": true,
+   "stride": 0.6
+  },
+  "cast": {
+   "file": "boss_mist_cast.webp",
+   "w": 306,
+   "h": 280,
+   "cols": 4,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    155,
+    258
+   ],
+   "ms": [
+    246,
+    354,
+    145,
+    190
+   ],
+   "loop": false,
+   "hit": 2
+  },
+  "hit": {
+   "file": "boss_mist_hit.webp",
+   "w": 306,
+   "h": 276,
+   "cols": 4,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    155,
+    253
+   ],
+   "ms": [
+    30,
+    45,
+    40,
+    35
+   ],
+   "loop": false,
+   "hit": 1
+  },
+  "down": {
+   "file": "boss_mist_down.webp",
+   "w": 304,
+   "h": 352,
+   "cols": 4,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    153,
+    263
+   ],
+   "ms": [
+    110,
+    170,
+    180,
+    340
+   ],
+   "loop": false
+  }
+ }
+}

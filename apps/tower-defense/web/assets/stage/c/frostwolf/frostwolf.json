@@ -1,0 +1,84 @@
+{
+ "id": "frostwolf",
+ "anims": {
+  "walk": {
+   "file": "frostwolf_walk.webp",
+   "w": 269,
+   "h": 169,
+   "cols": 7,
+   "n": 10,
+   "pad": 1,
+   "foot": [
+    80.2,
+    162.7
+   ],
+   "ms": [
+    125,
+    125,
+    125,
+    125,
+    125,
+    125,
+    125,
+    125,
+    125,
+    125
+   ],
+   "loop": true,
+   "hit": 0,
+   "stride": 0.85,
+   "stride_from": "量測"
+  },
+  "hit": {
+   "file": "frostwolf_hit.webp",
+   "w": 275,
+   "h": 182,
+   "cols": 7,
+   "n": 8,
+   "pad": 1,
+   "foot": [
+    86.6,
+    176.5
+   ],
+   "ms": [
+    45,
+    45,
+    50,
+    70,
+    90,
+    70,
+    60,
+    60
+   ],
+   "loop": false,
+   "hit": 2
+  },
+  "down": {
+   "file": "frostwolf_down.webp",
+   "w": 283,
+   "h": 187,
+   "cols": 7,
+   "n": 10,
+   "pad": 1,
+   "foot": [
+    94.7,
+    176.5
+   ],
+   "ms": [
+    70,
+    60,
+    50,
+    45,
+    50,
+    55,
+    60,
+    80,
+    90,
+    400
+   ],
+   "loop": false,
+   "hit": 0
+  }
+ },
+ "height": 164
+}

@@ -1,0 +1,85 @@
+{
+ "id": "frostwraith",
+ "anims": {
+  "walk": {
+   "file": "frostwraith_walk.webp",
+   "w": 139,
+   "h": 195,
+   "cols": 10,
+   "n": 10,
+   "pad": 1,
+   "foot": [
+    79.2,
+    181.9
+   ],
+   "ms": [
+    167,
+    167,
+    167,
+    167,
+    167,
+    167,
+    167,
+    167,
+    167,
+    167
+   ],
+   "loop": true,
+   "hit": 0,
+   "stride": 0.55,
+   "stride_from": "正面走，目視估計"
+  },
+  "hit": {
+   "file": "frostwraith_hit.webp",
+   "w": 168,
+   "h": 197,
+   "cols": 8,
+   "n": 8,
+   "pad": 1,
+   "foot": [
+    93.8,
+    189.6
+   ],
+   "ms": [
+    45,
+    45,
+    50,
+    70,
+    90,
+    70,
+    60,
+    60
+   ],
+   "loop": false,
+   "hit": 2
+  },
+  "down": {
+   "file": "frostwraith_down.webp",
+   "w": 236,
+   "h": 191,
+   "cols": 8,
+   "n": 11,
+   "pad": 1,
+   "foot": [
+    105.3,
+    177.3
+   ],
+   "ms": [
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    400
+   ],
+   "loop": false,
+   "hit": 0
+  }
+ },
+ "height": 168
+}

@@ -1,0 +1,121 @@
+{
+ "id": "endlessSkin",
+ "anims": {
+  "idle": {
+   "w": 251,
+   "h": 280,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    132,
+    271
+   ],
+   "ms": [
+    460,
+    345,
+    110,
+    375
+   ],
+   "loop": true,
+   "file": "endlessSkin_idle.webp"
+  },
+  "attack": {
+   "w": 278,
+   "h": 278,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    147,
+    269
+   ],
+   "ms": [
+    115,
+    75,
+    110,
+    145
+   ],
+   "loop": false,
+   "file": "endlessSkin_attack.webp",
+   "hit": 2
+  },
+  "cast": {
+   "w": 258,
+   "h": 267,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    126,
+    258
+   ],
+   "ms": [
+    140,
+    180,
+    130,
+    210
+   ],
+   "loop": false,
+   "file": "endlessSkin_cast.webp",
+   "hit": 2
+  },
+  "hit": {
+   "w": 269,
+   "h": 266,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    137,
+    257
+   ],
+   "ms": [
+    60,
+    95,
+    130,
+    115
+   ],
+   "loop": false,
+   "file": "endlessSkin_hit.webp"
+  },
+  "leap": {
+   "w": 281,
+   "h": 285,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    134,
+    276
+   ],
+   "ms": [
+    70,
+    85,
+    90,
+    75
+   ],
+   "loop": false,
+   "file": "endlessSkin_leap.webp"
+  },
+  "down": {
+   "w": 294,
+   "h": 257,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    142,
+    248
+   ],
+   "ms": [
+    100,
+    135,
+    155,
+    450
+   ],
+   "loop": false,
+   "file": "endlessSkin_down.webp"
+  }
+ }
+}

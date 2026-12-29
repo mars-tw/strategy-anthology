@@ -1,0 +1,83 @@
+{
+ "id": "abysshound",
+ "anims": {
+  "walk": {
+   "file": "abysshound_walk.webp",
+   "w": 273,
+   "h": 164,
+   "cols": 7,
+   "n": 10,
+   "pad": 1,
+   "foot": [
+    118.0,
+    161.5
+   ],
+   "ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "loop": true,
+   "hit": 0,
+   "stride": 1.05,
+   "stride_from": "量測"
+  },
+  "hit": {
+   "file": "abysshound_hit.webp",
+   "w": 262,
+   "h": 222,
+   "cols": 7,
+   "n": 8,
+   "pad": 1,
+   "foot": [
+    105.1,
+    215.8
+   ],
+   "ms": [
+    45,
+    45,
+    50,
+    70,
+    90,
+    70,
+    60,
+    60
+   ],
+   "loop": false,
+   "hit": 2
+  },
+  "down": {
+   "file": "abysshound_down.webp",
+   "w": 308,
+   "h": 218,
+   "cols": 6,
+   "n": 9,
+   "pad": 1,
+   "foot": [
+    144.5,
+    215.0
+   ],
+   "ms": [
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    400
+   ],
+   "loop": false,
+   "hit": 0
+  }
+ },
+ "height": 164
+}

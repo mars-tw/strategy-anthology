@@ -1,0 +1,121 @@
+{
+ "id": "archer",
+ "anims": {
+  "idle": {
+   "w": 230,
+   "h": 278,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    115,
+    269
+   ],
+   "ms": [
+    460,
+    345,
+    110,
+    375
+   ],
+   "loop": true,
+   "file": "archer_idle.webp"
+  },
+  "attack": {
+   "w": 269,
+   "h": 276,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    141,
+    267
+   ],
+   "ms": [
+    115,
+    75,
+    110,
+    145
+   ],
+   "loop": false,
+   "file": "archer_attack.webp",
+   "hit": 2
+  },
+  "cast": {
+   "w": 263,
+   "h": 282,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    123,
+    273
+   ],
+   "ms": [
+    140,
+    180,
+    130,
+    210
+   ],
+   "loop": false,
+   "file": "archer_cast.webp",
+   "hit": 2
+  },
+  "hit": {
+   "w": 263,
+   "h": 275,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    127,
+    266
+   ],
+   "ms": [
+    60,
+    95,
+    130,
+    115
+   ],
+   "loop": false,
+   "file": "archer_hit.webp"
+  },
+  "leap": {
+   "w": 269,
+   "h": 277,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    107,
+    268
+   ],
+   "ms": [
+    70,
+    85,
+    90,
+    75
+   ],
+   "loop": false,
+   "file": "archer_leap.webp"
+  },
+  "down": {
+   "w": 283,
+   "h": 276,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    141,
+    267
+   ],
+   "ms": [
+    100,
+    135,
+    155,
+    450
+   ],
+   "loop": false,
+   "file": "archer_down.webp"
+  }
+ }
+}

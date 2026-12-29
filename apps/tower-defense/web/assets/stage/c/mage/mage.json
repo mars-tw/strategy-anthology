@@ -1,0 +1,121 @@
+{
+ "id": "mage",
+ "anims": {
+  "idle": {
+   "w": 222,
+   "h": 281,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    108,
+    272
+   ],
+   "ms": [
+    460,
+    345,
+    110,
+    375
+   ],
+   "loop": true,
+   "file": "mage_idle.webp"
+  },
+  "attack": {
+   "w": 287,
+   "h": 270,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    175,
+    261
+   ],
+   "ms": [
+    115,
+    75,
+    110,
+    145
+   ],
+   "loop": false,
+   "file": "mage_attack.webp",
+   "hit": 2
+  },
+  "cast": {
+   "w": 249,
+   "h": 276,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    121,
+    267
+   ],
+   "ms": [
+    140,
+    180,
+    130,
+    210
+   ],
+   "loop": false,
+   "file": "mage_cast.webp",
+   "hit": 2
+  },
+  "hit": {
+   "w": 257,
+   "h": 275,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    133,
+    266
+   ],
+   "ms": [
+    60,
+    95,
+    130,
+    115
+   ],
+   "loop": false,
+   "file": "mage_hit.webp"
+  },
+  "leap": {
+   "w": 284,
+   "h": 301,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    137,
+    293
+   ],
+   "ms": [
+    70,
+    85,
+    90,
+    75
+   ],
+   "loop": false,
+   "file": "mage_leap.webp"
+  },
+  "down": {
+   "w": 301,
+   "h": 280,
+   "cols": 2,
+   "n": 4,
+   "pad": 1,
+   "foot": [
+    152,
+    271
+   ],
+   "ms": [
+    100,
+    135,
+    155,
+    450
+   ],
+   "loop": false,
+   "file": "mage_down.webp"
+  }
+ }
+}
