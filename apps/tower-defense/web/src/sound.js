@@ -15,7 +15,7 @@
       if (ctx.state !== "running" && ctx.state !== "closed" && !document.hidden) { const p = ctx.resume(); p && p.then && p.then(() => follow()).catch(() => {}); } // iPhone 接完電話是 interrupted，一樣要叫醒
     } catch (e) {}
   }
-  function load() { return loading || (loading = fetch(DIR + "audio.json").then(r => r.json()).then(j => { M = j; follow(); for (const k of ["tap", "build", "arrow", "cannon", "frost", "hit_flesh", "die_small", "wave_start", "leak", "coin", "upgrade"]) (j.sfx[k] ? j.sfx[k].files : []).forEach(file); }).catch(() => { loading = null; })); }
+  function load() { return loading || (loading = fetch(DIR + "audio.json").then(r => r.json()).then(j => { M = j; follow(); for (const k of ["tap", "build", "arrow", "cannon", "frost", "hit_flesh", "hit_armor", "boom", "die_small", "wave_start", "leak", "coin", "upgrade"]) (j.sfx[k] ? j.sfx[k].files : []).forEach(file); }).catch(() => { loading = null; })); }
   function file(f) { let b = buf.get(f); if (b) return b; b = { d: null, p: null }; buf.set(f, b); b.p = fetch(DIR + f).then(r => { if (!r.ok) throw Error(f); return r.arrayBuffer(); }).then(a => new Promise((ok, no) => { const p = ctx.decodeAudioData(a, ok, no); p && p.catch && p.catch(no); })).then(d => b.d = d).catch(() => { buf.delete(f); }); return b; }
   function reap() { for (let i = live.length - 1; i >= 0; i--) if (live[i].end < now()) live.splice(i, 1); }
   // 第一次解碼完就播。過場或延遲太久便略過，不把前一局的聲音帶到下一局。
@@ -61,8 +61,14 @@
     lastAt[k] = lastAt[group] = t;
     const s = ctx.createBufferSource(), g = ctx.createGain(), [a, z] = q.rate || [1, 1];
     s.buffer = b.d;
-    s.playbackRate.value = a + Math.random() * (z - a);
-    g.gain.value = (q.gain ?? .7) * (o.gain ?? 1) * Math.pow(G.crowd || 1, mates);
+    s.playbackRate.value = (a + Math.random() * (z - a)) * (o.rate ?? 1);
+    const gain = (q.gain ?? .7) * (o.gain ?? 1) * Math.pow(G.crowd || 1, mates);
+    g.gain.value = gain;
+    if (o.punch) {
+      // Keep the first transient, pull the tail back before the next shot.
+      g.gain.setValueAtTime(gain * o.punch, t);
+      g.gain.setTargetAtTime(gain * .84, t + .048, .042);
+    }
     s.connect(g);
     const output = q.group === "tower" || q.group === "hit" ? bus.low : bus.sfx;
     if (o.pan && ctx.createStereoPanner) {
@@ -105,18 +111,32 @@
   // ---------- 遊戲發生什麼事 ----------
   const HIT = { slime: "hit_flesh", shieldman: "hit_armor", lavagolem: "hit_armor", warden: "hit_armor", thunderronin: "hit_armor", frostwolf: "hit_flesh", frostwraith: "hit_ice", mirrorling: "hit_ice" }, DIE = { slime: "die_slime", lavagolem: "die_stone", warden: "die_big", orc: "die_big", shieldman: "die_big", thunderronin: "die_big", frostwolf: "die_beast", abysshound: "die_beast", frostwraith: "die_ghost", silencer: "die_ghost", mirrorling: "die_stone" };
   const pan = o => window.TDStage && window.TDStage.st.view ? (window.TDStage.screenOf(o.x, o.y).x / innerWidth - .5) * 1.1 : 0;
+  const shotRate = { arrow:.93, cannon:.86, frost:.94, tesla:.91, poison:.96, sniper:.87, arcane:.94, mortar:.86 };
+  const accents = { arrow:"bow", cannon:"swing_heavy", frost:"ice_cast", tesla:"thunder_cast",
+    poison:"swing_light", sniper:"shield_break", arcane:"summon", mortar:"fire_cast", support:"holy", beacon:"merge" };
   const on = {
-    fire: ({ tw }) => play(tw.type, { pan: pan(tw) }),
+    fire({tw}) {
+      play(tw.type, { pan:pan(tw), rate:shotRate[tw.type], punch:tw.level >= 6 ? 1.24 : 1.15 });
+    },
+    signature({type, x, y}) {
+      play(accents[type], { pan:pan({x, y}), gain:.83, rate:.88, punch:1.18 });
+    },
+    upgrade({tw}) {
+      const evolved = tw.level === 2 || tw.level === 6 || tw.level === 10;
+      const pos = pan(tw);
+      play(tw.level >= 6 && evolved ? "upgrade_max" : "upgrade", {pan:pos, punch:1.13});
+      play(evolved ? "boom" : "hit_armor", {pan:pos, rate:.78, gain:evolved ? .61 : .44, punch:1.2});
+    },
     hit({ bullet: b }) {
       const t = b.target;
       if (!t || b._holy) return; // 女神在揮杖時已經命中，光束抵達不再播第二聲。
-      const p = { pan: pan(t) };
+      const p = b._heroOwner ? {pan:pan(t)} : {pan:pan(t), rate:t.boss ? .84 : .91, punch:1.23};
       if (b.type === "mortar") play("boom_big", p);
       else if (b.type === "cannon") play("boom", p);
       else play(b.element === "ice" ? "hit_ice" : b.type === "arcane" ? "hit_arcane" : HIT[t.type] || "hit_flesh", p);
       if (b._heroOwner) heroCast(b._heroOwner, p);
     },
-    heroHit: ({ h, t }) => heroCast(h, { pan: pan(t) }), kill({ e }) { play(e.boss ? "boss_down" : DIE[e.type] || "die_small", { pan: pan(e) }); if (Math.random() < .3) play("coin", { gain: .5 }); }, leak() { play("leak"); }, build() { play("build"); }, upgrade({ tw }) { play(tw.level >= 10 ? "upgrade_max" : "upgrade"); }, boss({ e }) {
+    heroHit: ({ h, t }) => heroCast(h, { pan: pan(t) }), kill({ e }) { play(e.boss ? "boss_down" : DIE[e.type] || "die_small", { pan: pan(e) }); if (Math.random() < .3) play("coin", { gain: .5 }); }, leak() { play("leak"); }, build() { play("build"); }, boss({ e }) {
       play("boss_enter");
       setTimeout(() => {
         const s = window.TD.state();

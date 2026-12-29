@@ -12,6 +12,9 @@
     if (!def || !pad || s.gold < def.cost) return false;
     const offsets = [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]];
     const cell = td.config.GAME.cellSize;
+    // Prefer a clear silhouette while keeping the intended bend and route.
+    const clear=([dx,dy])=>s.towers.every(t=>Math.hypot(pad.x+cell*dx-t.x,pad.y+cell*dy-t.y)>=cell*1.45);
+    offsets.sort((a,b)=>Number(clear(b))-Number(clear(a)));
     return offsets.some(([dx,dy])=>{
       const x=pad.x+cell*dx, y=pad.y+cell*dy;
       return x>=0 && y>=0 && x<960 && y<640 && td.buildTowerAt(type,x,y);
@@ -22,8 +25,14 @@
     const s=td.state(), next=s.wave+1;
     const pads=s.mapDef.buildPads || [], has=id=>s.towers.some(t=>t.type===id);
     const cost=id=>td.config.TOWERS[id].cost;
-    const setup=[["arrow",0,1],["frost",1,1],["cannon",2,1],["tesla",3,2],
-      ["poison",4,3],["support",2,5],["sniper",3,7],["arcane",1,10],["mortar",0,13]];
+    // Concentrate splash fire in the frost field on the Mirror Lake bend
+    // and long mob waves. Spread support on chapter finales to limit jams.
+    // Tougher packs survive the bend. Keep separate firing lanes there.
+    const normal=!!s.stageId && td.getDifficulty?.().id==="normal";
+    const cluster=normal && s.stageId%10!==0 && s.expedition?.finalWave>=16;
+    const focus=cluster || (normal && s.mapId==="mirror");
+    const setup=[["arrow",0,1],["frost",1,1],["cannon",focus?1:2,1],["tesla",3,2],
+      ["poison",4,3],["support",cluster?1:2,5],["sniper",3,7],["arcane",1,10],["mortar",0,13]];
     if (s.goddess.hp < s.goddess.maxHp * .52 && s.goddess.level < td.config.GODDESS.maxLevel &&
         s.gold>=td.goddessUpgradeCost() && td.canStartFirstWave()) {
       td.upgradeGoddess();
@@ -50,21 +59,27 @@
     if (td.isSkillLocked()) return false;
     const ready=id=>!(s.skillCooldowns[id]>0);
     if (!Object.keys(td.config.SKILLS).some(ready)) return false;
-    const alive=s.enemies.filter(e=>!e._dead && !e._leaked && e.hp>0);
+    const alive=s.enemies.filter(e=>!e._dead && !e._leaked && e.hp>0 &&
+      !(e.hiddenUntil>s.clock) && !(e.mirrorUntil>s.clock));
     if (!alive.length) return false;
     // Use visible travel distance. A long last segment needs time to react.
     const front=alive.reduce((a,b)=>b.walkDist>a.walkDist ? b : a);
     const urgent=s.pathTotalLength>0 && front.walkDist>=s.pathTotalLength*.73;
-    const boss=alive.find(e=>e.boss);
+    const windup=alive.find(e=>e.boss && e.castShow>0 && !(e.frozenUntil>s.clock));
+    const boss=windup || alive.find(e=>e.boss);
     if (!urgent && !boss && alive.length<3) return false;
     const target=urgent ? front : boss;
     const fire=(id,e)=>ready(id) && td.castSkill(id,e.x,e.y);
+    // A freeze reaches both the runner and the boss. Keep targeted control
+    // for a runner about to leak, otherwise interrupt a visible windup.
+    if (windup && (fire("freeze",windup) || (!urgent && fire("sealarray",windup)))) return true;
     if (target) {
       if (!(target.frozenUntil>s.clock) && urgent &&
           (fire("freeze",target) || fire("sealarray",target))) return true;
       if (target.boss && !(target.vulnUntil>s.clock) && fire("judgment",target)) return true;
       if (fire("meteor",target) || fire("thunder",target) || fire("judgment",target)) return true;
-      return !!(target.boss && !(target.frozenUntil>s.clock) && fire("sealarray",target));
+      const reserve=target.move && target.moveCd<=3 && !ready("freeze");
+      return !!(target.boss && !reserve && !(target.frozenUntil>s.clock) && fire("sealarray",target));
     }
     // Avoid dumping both control spells into the first pack. Limit the search
     // to 12 visible centres per poll, even in late endless waves.
@@ -89,13 +104,19 @@
 
   function tick(td, allies=[]) {
     const s=td.state();
-    if (!s || s.over || s.paused || s.awaitingRevive || s.saveBlocked || s.victory) return "idle";
+    if (!s || s.gift || s.over || s.paused || s.awaitingRevive || s.saveBlocked || s.victory) return "idle";
     let phase=phases.get(s);
     if (!phase || phase.wave!==s.wave) {
       phase={wave:s.wave,actions:0,nextCast:0};
       phases.set(s,phase);
     }
     if (!s.betweenWaves) {
+      // The tutorial starts with the wave already moving. Use the ordinary
+      // build path (including its cost and validation) to leave teaching speed.
+      if (s.waitFirstTower && !s.towers.length) {
+        const pads=s.mapDef.buildPads || [];
+        return pads.some(pad=>buildNear(td,"arrow",pad)) ? "build" : "blocked";
+      }
       if (s.clock<phase.nextCast) return "idle";
       const fired=cast(td);
       phase.nextCast=s.clock+(fired ? 0.90 : 0.20);

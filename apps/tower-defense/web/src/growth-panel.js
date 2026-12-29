@@ -88,6 +88,10 @@
     if (!roster.includes(state.hero)) state.hero = roster[0] || null;
     const panel = element("section", "panel");
     panel.setAttribute("aria-label", "養成");
+    // Focus follows the replacement button. Holding Enter must not buy each new rank.
+    panel.addEventListener("keydown", event => {
+      if (event.repeat && event.key === "Enter" && event.target.closest(".growth-buy")) event.preventDefault();
+    });
     const message = element("div", "status");
     message.setAttribute("role", "status");
     message.setAttribute("aria-live", "polite");
@@ -106,7 +110,7 @@
       redraw();
     }
     function transact(method, request, confirmation) {
-      if (!container.contains(panel)) return;
+      if (state.writing || !container.contains(panel)) return;
       const current = api.loadMeta();
       const currentHero = request.heroId || (request.kind === "equipment" ? request.target.split(":")[0] : null);
       if (currentHero && !ownedHeroes(api).includes(currentHero)) {
@@ -128,16 +132,26 @@
         redraw();
         return;
       }
-      let saved = false;
-      try { saved = api.saveMeta(result.meta, { id, type: method, ...request }) === true; } catch { /* Report the failed write below. */ }
+      // Trust the persisted receipt. The host may report success for a dropped
+      // write, or throw in a post-save callback after the wallet was committed.
+      let saved = false, checked = false;
+      state.writing = true;
+      try {
+        try { api.saveMeta(result.meta, { id, type: method, ...request }); } catch { /* Verify the receipt below. */ }
+        const persisted = api.loadMeta()?.progression?.transactions;
+        checked = Array.isArray(persisted);
+        saved = checked && persisted.includes(id);
+      } catch { /* Keep the original view when the save cannot be read. */ }
+      finally { state.writing = false; }
       if (!saved) {
         message.dataset.error = "true";
-        message.textContent = "無法儲存，東西都還在，等一下再試。";
+        message.textContent = checked ? "無法儲存，東西都還在，等一下再試。" : "無法確認存檔，請先回主城查看進度。";
         return;
       }
       state.flash = confirmation;
       api.refresh?.();
       if (container.contains(panel)) redraw();
+      return true;
     }
 
     function upgrade(kind, target, name, rank) {
@@ -148,9 +162,21 @@
       const label = locked ? progress.THRESHOLDS[kind] + " 波開放" : price === null ? "已滿階"
         : wallet < price ? "還差 " + (price - wallet) + (talent ? " 點" : " 石")
         : talent ? "投入 1 點" : (rank ? "升至 " + (rank + 1) + " 階" : "開放第 1 階") + " · " + price + " 石";
-      return button("buy-" + kind + "-" + target, label, () =>
-        transact("spend", { kind, target }, name + (talent ? "已投入 1 點。" : "已升至第 " + (rank + 1) + " 階。")),
-      { gold: true, disabled: price === null || wallet < price, name: name + " · " + label });
+      const key = "buy-" + kind + "-" + target;
+      return button(key, label, event => {
+        // A wide upgrade button can receive the second tap outside the global
+        // spatial guard. Protect the new price, without delaying other purchases.
+        const last = state.stonePurchase;
+        const at = Math.min(event.timeStamp || Infinity, root.performance.now());
+        if (event.detail && last && last.key === key && price !== last.price && at < last.until) return;
+        const done = transact("spend", { kind, target },
+          name + (talent ? "已投入 1 點。" : "已升至第 " + (rank + 1) + " 階。"));
+        if (!done || talent || !event.detail) return;
+        const purchase = state.stonePurchase = { key, price, until: Infinity };
+        root.requestAnimationFrame(() => root.requestAnimationFrame(() => {
+          purchase.until = root.performance.now() + (root.TDTapGuard?.wait || 550);
+        }));
+      }, { gold: true, disabled: price === null || wallet < price, name: name + " · " + label });
     }
 
     function towerView() {
@@ -247,8 +273,10 @@
         }
         list.append(card);
       }
-      return [box("guardian", art(portrait(heroId)), box("detail", picker,
-        note("武器打得更痛，護符出手更快。武器欄每階再 +2%，換武器也留著。"))), list,
+      const actor=root.TDLimited?.variant(heroId,p.skins[heroId]) || heroId;
+      return [box("equipment-hero", root.TDStageShow.showcase(actor,hero.name), box("detail", picker,
+        note(hero.role==="melee"?"近戰":"遠攻"),
+        note("武器增加傷害，護符加快出手。武器欄每階多 2% 傷害，換武器也保留。"))), list,
       note("打倒首領、守完那一波，有 30% 機會掉裝備。已經連續 " + p.dropMisses + " 次沒掉，第 4 次一定有。")];
     }
     function portrait(heroId) {
@@ -298,7 +326,7 @@
         cards.append(card);
       }
       return [note("全自動出戰 " + active.length + " / " + roster.length +
-        " 位。順序只在這支手機有效，手動出戰不受影響。"),
+        " 位。只改這支手機的自動出戰順序。"),
       button("all-party", saved ? "恢復全員出戰" : "全員出戰中", () => update(null), { disabled: !saved }), cards];
     }
     function milestoneView() {
@@ -319,7 +347,7 @@
           element("small", "", p.unlocks[key] ? "已開放" : at + " 波")));
       }
       return [goals, note("遠征與無盡合計守波。中途失守仍保留已守完的波數。"),
-        list, note("強化石進度 " + p.stoneRemainder + " / 4 波。遠征通關或無盡守完首領波才計入。")];
+        list, note("強化石進度 " + p.stoneRemainder + " / 4 波。遠征通關或無盡守完首領波才計入。「一直守」每過 10 波再拿 2 顆。")];
     }
 
     const nav = box("nav");
@@ -329,6 +357,7 @@
       nav.append(button("group-" + id, text, () => select("group", id), { selected: state.group === id }));
     }
     const disabled = own(progress.THRESHOLDS, state.group) && !p.unlocks[state.group];
+    if (flash) message.dataset.feedback = "true";
     message.textContent = flash || (disabled ? "再守住 " + (progress.THRESHOLDS[state.group] - p.totalWaves) +
       " 波，就能開放" + groups[state.group] + "。" : "選好之後，下一局開始算。");
     const views = { tower: towerView, goddess: guardianView, talent: talentView, equipment: equipmentView, party: partyView, journey: milestoneView };

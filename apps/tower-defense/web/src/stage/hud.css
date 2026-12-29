@@ -1,6 +1,6 @@
 /* 戰鬥介面。--u 是一個設計像素，跟著螢幕縮放；常用按鈕最小 48 點。 */
 #stageCanvas {position:fixed;inset:0;width:100vw;height:100dvh;z-index:40;display:none;touch-action:none;background:#0a0912}
-#sHud {--u:1px;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--gold:#ffd98a;position:fixed;inset:0;z-index:41;display:none;pointer-events:none;color:#fff6e2;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-weight:800;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;text-shadow:0 1px 3px #000}
+#sHud {--u:1px;--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--gold:#ffd98a;position:fixed;inset:0;z-index:41;display:none;pointer-events:none;color:#fff6e2;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-weight:800;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;text-shadow:0 1px 3px #000}
 html.stage-battle #stageCanvas,html.stage-battle #sHud {display:block}
 html.stage-battle,html.stage-battle body {overflow:hidden;overscroll-behavior:none}
 #sHud button {appearance:none;border:0;background:none;color:inherit;font:inherit;padding:0;margin:0;min-width:0;min-height:0;pointer-events:auto;touch-action:none;text-shadow:inherit;cursor:pointer;box-shadow:none}
@@ -23,10 +23,34 @@ html.stage-battle,html.stage-battle body {overflow:hidden;overscroll-behavior:no
 #sHud .s-wave .p {position:absolute;left:13%;right:13%;bottom:calc(-2*var(--u));height:calc(4*var(--u));background:#140d18;border-radius:9px;overflow:hidden}.s-wave .p u {display:block;height:100%;background:linear-gradient(90deg,#b8741e,#ffe39a);transition:width .3s}
 .s-pause,.s-side button {width:calc(48*var(--u));height:calc(48*var(--u));background:url(../../assets/stage/ui/round_btn.webp) center/100% 100%!important}
 .s-pause {position:absolute!important;right:calc(6*var(--u) + env(safe-area-inset-right,0px));top:calc(6*var(--u) + var(--sat))}#sHud .s-pause i {margin:0 auto;width:calc(13*var(--u));height:calc(15*var(--u));border:solid #ffe7b4;border-width:0 calc(4.6*var(--u))}
-.s-side {position:absolute;right:calc(6*var(--u) + env(safe-area-inset-right,0px));top:calc(62*var(--u) + var(--sat));display:grid;gap:calc(8*var(--u))}.s-side b {font:900 calc(14*var(--u))/1 "Noto Sans TC","Microsoft JhengHei",sans-serif;color:#ffe7b4}.s-side .on {filter:brightness(1.5) saturate(1.4)}.s-side .on b {color:#9dffcf}
-.s-boss {position:absolute;left:22%;right:22%;top:calc(66*var(--u) + var(--sat));text-align:center}.s-boss b {font-size:calc(15*var(--u));color:#ffc9b5}#sHud .s-boss i {height:calc(9*var(--u));margin-top:calc(2*var(--u));background:#1a0d12;border-radius:9px;overflow:hidden;box-shadow:0 0 0 1px #000,0 0 0 calc(2.5*var(--u)) #7a4b1c}.s-boss u {display:block;height:100%;background:linear-gradient(#ff9a62,#d8261c 55%,#7d0d14);transition:width .2s}
+.s-side {position:absolute;right:calc(6*var(--u) + env(safe-area-inset-right,0px));top:calc(62*var(--u) + var(--sat));display:grid;gap:calc(8*var(--u))}.s-side b {font:900 calc(14*var(--u))/1 "Noto Sans TC","Microsoft JhengHei",sans-serif;color:#ffe7b4}.s-side .on {box-shadow:inset 0 0 0 2px #ffc454,0 0 6px #26d8a8;border-radius:50%}.s-side .on b {color:#9dffcf}
+/* Keep the boss inside the top HUD so its cast warning never covers the road. */
+#sHud .s-boss {position:absolute;top:calc(6*var(--u) + var(--sat));left:calc(144*var(--u) + var(--sal));right:calc(61*var(--u) + var(--sar));max-width:calc(310*var(--u));margin:auto;display:grid;gap:calc(3*var(--u));padding:calc(3*var(--u)) calc(8*var(--u)) calc(5*var(--u));background:linear-gradient(#301523f7,#190e1df2);border:1px solid #b47a51;border-radius:calc(10*var(--u));color:#ffdfab;box-shadow:0 2px 8px #10071988;font-size:clamp(11px,calc(13*var(--u)),19px);line-height:1.05;font-variant-numeric:tabular-nums;pointer-events:none}
+#sHud.P.has-boss .s-wave {left:calc(144*var(--u) + var(--sal));right:calc(61*var(--u) + var(--sar));width:auto;max-width:calc(310*var(--u));min-height:44px;margin:auto;transform:none;background:none!important;z-index:1}
+#sHud.P.has-boss .s-wave > *,#sHud.L .s-boss-title span {display:none}
+#sHud.P.has-boss .hp {width:calc(80*var(--u))}
+#sHud.P .s-boss-title span {font-size:.94em;color:#ffe0a4;font-weight:700}
+#sHud .s-boss-title,#sHud .s-cast {display:flex;justify-content:space-between;align-items:center;white-space:nowrap;gap:3px}
+#sHud .s-boss-title b {font-size:1.1em;color:#ffefde}
+#sHud .s-boss-title strong {color:#ffb49d}
+#sHud .s-boss i {height:calc(6*var(--u));background:#0b0710;border-radius:4px;overflow:hidden;position:relative}
+#sHud .s-boss u {display:block;height:100%;background:linear-gradient(#ffa479,#d8373d 55%,#8e1320);transition:width .13s}
+#sHud .s-hp-meter span {position:absolute;inset:auto auto 0 0;height:50%;background:#93e7ff}
+#sHud .s-boss .s-cast-meter {height:calc(3*var(--u))}
+#sHud .s-cast-meter u {background:#ffdb75;transition:none}
+#sHud .s-boss[data-phase=danger]{color:#ffe898;box-shadow:0 0 0 1px #ffc178,0 0 8px #f35a27aa;background:linear-gradient(#722920,#321022)}
+#sHud .s-boss[data-phase=stopped] {border-color:#83daee;color:#8debff}
+#sHud .s-boss[data-phase=ward] {color:#edb1ff;border-color:#a580d1}
+#sHud .sk.counter .ring {border-radius:50%;box-shadow:0 0 0 2px #ffe394,0 0 10px #ff9932}
+#sHud .sk.counter span {color:#ffe498}
+#sHud.L .s-boss {left:calc(50% + 68*var(--u));right:calc(65*var(--u) + var(--sar));top:calc(4*var(--u) + var(--sat))}
+@media (max-width:349px),(max-width:630px) and (orientation:landscape) {
+  #sHud .s-boss {padding-inline:5px}
+  #sHud .s-cast,#sHud .s-boss-title {font-size:11px;letter-spacing:-.3px}
+  #sHud.P .s-boss-title b {font-size:inherit}
+}
 .s-heroes {position:absolute;left:calc(8*var(--u) + env(safe-area-inset-left,0px));top:calc(70*var(--u) + var(--sat));display:grid;gap:calc(8*var(--u))}#sHud .s-heroes button {position:relative;width:calc(48*var(--u));height:calc(48*var(--u))}
-#sHud .s-heroes .face {inset:10%;border-radius:50%;background-color:#241c30;background-size:128%;background-position:50% 12%}.s-heroes b {position:absolute;right:calc(-3*var(--u));bottom:calc(-1*var(--u));min-width:calc(18*var(--u));font:900 calc(12*var(--u))/calc(18*var(--u)) "Arial Black",sans-serif;color:#2a1204;text-shadow:none;text-align:center;border-radius:9px;background:linear-gradient(#ffdf8e,#b56d14)}.s-heroes .on {filter:drop-shadow(0 0 calc(8*var(--u)) #ffd35c) brightness(1.2)}.s-heroes .add {opacity:.92}.s-heroes .add img {width:58%;height:58%;object-fit:contain;position:relative}
+#sHud .s-heroes .face {inset:10%;border-radius:50%;background-color:#241c30;background-size:108%;background-position:50% 30%}.s-heroes b {position:absolute;right:calc(-3*var(--u));bottom:calc(-1*var(--u));min-width:calc(18*var(--u));font:900 calc(12*var(--u))/calc(18*var(--u)) "Arial Black",sans-serif;color:#2a1204;text-shadow:none;text-align:center;border-radius:9px;background:linear-gradient(#ffdf8e,#b56d14)}.s-heroes .on {filter:drop-shadow(0 0 calc(8*var(--u)) #ffd35c) brightness(1.2)}.s-heroes .add {opacity:.92}.s-heroes .add img {width:58%;height:58%;object-fit:contain;position:relative}
 .s-foot {position:absolute;left:0;right:0;bottom:calc(4*var(--u) + var(--sab));display:grid;gap:calc(4*var(--u))}
 .s-cards {display:flex;gap:calc(4*var(--u));padding:calc(12*var(--u)) calc(8*var(--u)) 0;overflow:hidden;pointer-events:auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12px calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,transparent,#000 12px calc(100% - 26px),transparent)}
 #sHud .card {position:relative;flex:0 0 calc(68*var(--u));height:calc(84*var(--u));transition:transform .14s,filter .2s}#sHud .card .fr {background-image:url(../../assets/stage/ui/card.webp)}#sHud .card .pic {inset:calc(-10*var(--u)) 6% calc(35*var(--u));background-size:contain;background-position:50% 100%;filter:drop-shadow(0 3px 3px rgba(0,0,0,.7)) brightness(1.15)}
@@ -48,9 +72,130 @@ html.stage-battle,html.stage-battle body {overflow:hidden;overscroll-behavior:no
 #sHud.cine :is(.s-foot,.s-heroes,.s-side) {opacity:.25}#sHud :is(.s-foot,.s-heroes,.s-side) {transition:opacity .2s}
 .s-paused {position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:calc(14*var(--u));text-align:center;background:rgba(7,5,16,.72);pointer-events:auto;z-index:9}.s-paused>b {font-size:calc(30*var(--u));letter-spacing:.1em;color:#fff0c9}.s-paused>div {display:grid;grid-template-columns:repeat(4,1fr);gap:calc(8*var(--u))}#sHud .s-paused div button {width:calc(78*var(--u));height:calc(82*var(--u));font-size:calc(15*var(--u));border-radius:calc(12*var(--u));background:linear-gradient(#352848,#1b1429);box-shadow:inset 0 0 0 1.5px #7c6440}.s-paused img {display:block;width:calc(40*var(--u));height:calc(40*var(--u));margin:0 auto calc(4*var(--u));object-fit:contain}#sHud .s-paused .main {width:calc(230*var(--u));height:calc(66*var(--u));background:url(../../assets/stage/ui/button.webp) center/104% 118% no-repeat;font-size:calc(22*var(--u))}#sHud .leave {height:calc(48*var(--u));padding:0 calc(20*var(--u));font-size:calc(15*var(--u));color:#ffb5a3}.s-paused p {margin:0;min-height:1.4em;font-size:calc(14*var(--u));font-weight:600;max-width:calc(330*var(--u))}
 /* 橫向 */
-#sHud.L .s-foot {grid-template-columns:minmax(0,1fr) auto;align-items:end;padding-right:calc(8*var(--u) + env(safe-area-inset-right,0px))}#sHud.L .s-cards {grid-column:1;grid-row:1;padding-left:calc(8*var(--u) + env(safe-area-inset-left,0px))}#sHud.L .s-skills,#sHud.L .s-start {grid-column:2;grid-row:1;margin-bottom:calc(6*var(--u))}#sHud.L .s-skills {gap:calc(8*var(--u))}#sHud.L .card {flex-basis:calc(62*var(--u));height:calc(76*var(--u))}#sHud.L .card .pic {inset:calc(-9*var(--u)) 8% calc(33*var(--u))}#sHud.L .s-start {width:calc(180*var(--u))}#sHud.L .s-sheet {left:auto;right:calc(8*var(--u));width:calc(430*var(--u))}#sHud.L .s-wave {transform:translateX(-50%)}#sHud.L .s-boss {left:34%;right:34%}
+#sHud.L .s-foot {grid-template-columns:minmax(0,1fr) auto;align-items:end;padding-right:calc(8*var(--u) + env(safe-area-inset-right,0px))}#sHud.L .s-cards {grid-column:1;grid-row:1;padding-left:calc(8*var(--u) + env(safe-area-inset-left,0px))}#sHud.L .s-skills,#sHud.L .s-start {grid-column:2;grid-row:1;margin-bottom:calc(6*var(--u))}#sHud.L .s-skills {gap:calc(8*var(--u))}#sHud.L .card {flex-basis:calc(62*var(--u));height:calc(76*var(--u))}#sHud.L .card .pic {inset:calc(-9*var(--u)) 8% calc(33*var(--u))}#sHud.L .s-start {width:calc(180*var(--u))}#sHud.L .s-sheet {left:auto;right:calc(8*var(--u));width:calc(430*var(--u))}#sHud.L .s-wave {transform:translateX(-50%)}
 /* 戰鬥中打開的整頁：戰況、英雄 */
 aside.panel {display:none}html.stage-battle:not(.stage-home) aside.panel {display:block;position:static;width:0;height:0}html.stage-battle aside.panel>* {display:none}html.stage-battle aside.panel>details[open] {display:block;position:fixed;inset:0;z-index:60;margin:0;padding:calc(12px + env(safe-area-inset-top)) max(14px,calc(50vw - 330px)) calc(16px + env(safe-area-inset-bottom));overflow:auto;background:#130e1ef8;border:0;border-radius:0;max-height:none;width:auto}html.stage-battle aside.panel>details[open]>summary {display:none}html.stage-battle aside.panel>details[open] .drawer-close-btn {position:sticky;top:0;float:right;min-width:72px;min-height:48px;z-index:2}
 html.stage-battle :is(.mission-toast,.bond-toast,.oracle-toast) {display:none!important}
-.s-guide {position:absolute;left:50%;bottom:calc(178*var(--u) + var(--sab));transform:translateX(-50%);padding:calc(10*var(--u)) calc(22*var(--u));font-size:calc(19*var(--u));white-space:nowrap;color:#fff3c9;border-radius:calc(12*var(--u));background:linear-gradient(rgba(53,40,72,.94),rgba(27,20,41,.96));box-shadow:inset 0 0 0 1.5px #c99a4e,0 6px 18px rgba(0,0,0,.5)}#sHud.L .s-guide {bottom:calc(100*var(--u))}
-.g-card .card[data-tw=arrow],.g-skill .sk[data-sk=meteor] {animation:sGuide .7s infinite alternate ease-in-out}@keyframes sGuide{to{transform:translateY(calc(-10*var(--u))) scale(1.1);filter:drop-shadow(0 0 calc(12*var(--u)) #ffd35c) brightness(1.3)}}.g-card .card:not([data-tw=arrow]) {filter:brightness(.55)}
+#sHud :is(.s-pause,.s-side button,.s-heroes button,.s-ok button,.s-sheet button,.s-paused button) {min-width:44px;min-height:44px}
+#sHud .s-heroes {max-height:calc(100% - 250*var(--u) - var(--sab) - var(--sat));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;pointer-events:auto}
+#sHud .s-heroes:empty {display:none}
+#sHud .s-heroes button {touch-action:pan-y}
+#sHud.L .s-heroes {max-height:calc(100% - 168*var(--u) - var(--sab) - var(--sat))}
+#sHud .s-guide {left:auto;right:calc(12*var(--u) + var(--sar));transform:none;padding:calc(8*var(--u)) calc(12*var(--u));font-size:calc(16*var(--u));pointer-events:none}
+#sHud.L .s-guide {right:calc(60*var(--u) + var(--sar));top:calc(12*var(--u) + var(--sat));bottom:auto;font-size:calc(15*var(--u))}
+#sHud .s-guide[hidden] {display:none}
+.s-guide {position:absolute;left:50%;bottom:calc(178*var(--u) + var(--sab));transform:translateX(-50%);padding:calc(10*var(--u)) calc(22*var(--u));font-size:calc(19*var(--u));white-space:nowrap;color:#fff3c9;border-radius:calc(12*var(--u));background:linear-gradient(rgba(53,40,72,.94),rgba(27,20,41,.96));box-shadow:inset 0 0 0 1.5px #c99a4e,0 6px 18px rgba(0,0,0,.5)}
+.g-card .card[data-tw=arrow],.g-skill .sk[data-sk=meteor] {animation:sGuide .7s infinite alternate ease-in-out}@keyframes sGuide{to{filter:drop-shadow(0 0 calc(12*var(--u)) #ffd35c) brightness(1.3)}}.g-card .card:not([data-tw=arrow]) {filter:brightness(.55)}
+
+/* 改建與絕招沿用戰場邊框和塔身，所有能花錢的選項都在預覽後。 */
+#sHud :is(.s-paths,.s-command,.s-gift section){
+  pointer-events:auto;border:1px solid #c79756;border-radius:17px;
+  background:linear-gradient(165deg,#32243bf9,#130e21fc 65%);box-shadow:0 8px 32px #090412a8;
+  padding:12px;line-height:1.38;font-size:clamp(14px,calc(15*var(--u)),20px)
+}
+#sHud :is(.s-paths,.s-command){
+  position:absolute;bottom:calc(8px + var(--sab));width:min(96%,520px);left:50%;
+  transform:translateX(-50%);z-index:6;text-align:center;box-sizing:border-box
+}
+#sHud :is(.s-paths,.s-command,.s-gift,.s-paused section) button,#sHud .s-resume{
+  min-width:44px;min-height:48px;padding:6px;border:1px solid #977043;
+  border-radius:11px;background:linear-gradient(155deg,#473752,#21172e);font-weight:800;
+}
+#sHud :is(.s-paths,.s-command,.s-gift,.s-paused section) button:active {filter:brightness(.72)}
+#sHud :is(.s-paths,.s-command,.s-gift) b{color:#ffdb86;font-size:1.12em}
+#sHud :is(.s-paths,.s-command,.s-gift) small {display:block;font-size:max(12px,.89em);margin-top:3px}
+#sHud .s-paths header{display:flex;align-items:center;justify-content:space-between}
+#sHud .s-paths header button {padding:0 12px;background:none;border:0;color:#fff0d7}
+#sHud .s-paths div,#sHud .s-command div{display:flex;gap:8px;margin-top:6px}
+#sHud .s-paths div button,#sHud .s-command button{flex:1;min-width:0;padding:6px 3px}
+#sHud .s-paths img {width:100%;height:clamp(50px,11dvh,124px);object-fit:contain;display:block;margin-bottom:4px}
+#sHud .s-paths p{margin:8px 0 0;font-size:.9em;color:#e4d8bf}
+#sHud .s-command>b + button{margin-left:10px;padding:4px 12px}
+#sHud .s-command button:disabled{opacity:.53}
+#sHud .s-command button[data-order="fire"]{background:linear-gradient(#a75617,#6b321a);color:#fff3be}
+#sHud:has(:is(.s-command,.s-paths):not([hidden])) :is(.s-foot,.s-sheet,.s-ok,.s-guide){visibility:hidden}
+#sHud .s-gift {position:absolute;inset:0;z-index:12;display:grid;place-items:center;pointer-events:auto;background:#0b0716b8}
+#sHud .s-gift section{width:min(92vw,430px);box-sizing:border-box;text-align:center}
+#sHud .s-gift strong{color:#ffe1a2;font-size:1.48em}
+#sHud .s-gift p{margin:4px 0 10px;font-size:.94em}
+#sHud .s-gift button{width:100%;text-align:left;display:flex;align-items:center;gap:12px;padding:9px 12px;margin-top:8px}
+#sHud .s-gift img{width:48px;height:48px;object-fit:contain}
+#sHud .s-terrain,#sHud .s-resume{
+  position:absolute;left:50%;top:calc(67*var(--u) + var(--sat));transform:translateX(-50%);
+  text-align:center;color:#fce5ae;max-width:calc(100% - 133*var(--u));padding:5px 11px;
+  border-radius:12px;font-size:clamp(12px,calc(14*var(--u)),19px);line-height:1.35;
+  background:linear-gradient(90deg,#15101ba8,#1d1525f5 18% 82%,#15101ba8);text-wrap:balance
+}
+#sHud .s-terrain {pointer-events:none}
+#sHud .s-resume {color:#fff9df;background:#70421e;z-index:5;padding:6px 16px}
+#sHud .s-heroes button.can-cast b{background:#a8efd8;padding:1px 5px;color:#102724}
+#sHud .s-heroes button.can-cast{filter:drop-shadow(0 0 5px #67edce99)}
+#sHud .s-terrain-help {font-size:clamp(13px,calc(15*var(--u)),19px);max-width:min(92vw,420px);text-wrap:balance;line-height:1.5;color:#ffe5b8}
+#sHud .s-paused section {display:flex;align-items:center;gap:12px}
+#sHud .s-paused section button {width:min(40vw,175px);font-size:clamp(16px,calc(18*var(--u)),22px)}
+#sHud .s-paused section .main {background:url(../../assets/stage/ui/button.webp) center/105% 120% no-repeat;border:0}
+#sHud.planning .aut {visibility:hidden}
+#sHud .s-tip{z-index:7;pointer-events:none}
+#sHud .s-sheet .bt button{font-size:clamp(13px,3.6vw,17px)}
+#overlay .spoils-extra .journey-earned{gap:8px}
+#overlay .spoils-extra #lossGrowth{min-height:44px;line-height:1.25;white-space:normal;color:#ffe6a7}
+@media(max-height:450px){
+  #sHud .s-paused{gap:5px}
+  #sHud .s-paused>b{display:none}
+  #sHud .s-paused section button{height:48px}
+  #sHud .s-terrain-help{max-width:80vw}
+  #sHud .s-paused p:empty{display:none}
+  #sHud .s-gift section{padding:8px 12px}
+  #sHud .s-gift button{padding:3px 9px;margin-top:8px}
+  #sHud .s-gift img{height:36px}
+  #sHud .s-gift p{margin:2px auto 5px}
+  #sHud .s-gift small{margin:0}
+  #sHud .s-paths{padding:6px 12px}
+  #sHud .s-paths div{margin-top:0}
+  #sHud .s-command{width:min(76vw,460px)}
+  #sHud.L .s-resume {top:calc(54*var(--u) + var(--sat))}
+}
+
+/* The close control owns a separate row. Avoid the old mobile drawer's
+   negative margin over the summon button. Keep the whole panel on screen. */
+html.stage-battle aside.panel>details[open]>.drawer-body {
+  position:static;max-height:none;overflow:visible;display:grid;
+  gap:10px;background:transparent;border:0;box-shadow:none;padding:0
+}
+html.stage-battle aside.panel>details[open] .drawer-body .drawer-close-btn {
+  display:flex;position:sticky;top:0;align-items:center;justify-content:center;
+  margin:0 0 0 auto;min-width:88px;min-height:48px;float:none;
+  background:#2b2135;border:1px solid #b69658;border-radius:10px;color:#ffefc6
+}
+html.stage-battle .hero-drawer #heroRoster .hdeploy{min-height:48px;min-width:54px;font-size:14px}
+html.stage-battle .hero-drawer #gachaMeta{font-size:14px;line-height:1.45}
+html.stage-battle .hero-drawer .mission-progress{font-size:14px;line-height:1.45}
+
+/* 冷卻留在肖像下方。地形靠左，連鎖通知靠近技能列。 */
+#sHud .s-heroes button[data-h]:not(.add){margin-bottom:calc(14*var(--u))}
+#sHud .s-heroes button b{right:0;left:0;bottom:calc(-14*var(--u));width:max-content;margin:auto;min-width:calc(31*var(--u));padding-inline:4px;line-height:calc(16*var(--u));font-size:max(11px,calc(12*var(--u)))}
+#sHud.P .s-terrain{left:calc(59*var(--u) + var(--sal));top:calc(64*var(--u) + var(--sat));max-width:calc(112*var(--u));padding:4px 7px;transform:none}
+#sHud.P .s-tip{top:auto;bottom:calc(173*var(--u) + var(--sab));font-size:max(14px,calc(15*var(--u)));width:max-content;max-width:82vw;padding:6px 18px;line-height:1.25}
+#sHud.show-tip .s-guide,#sHud:has(.s-entrance:not([hidden])) .s-banner {visibility:hidden}
+#sHud .s-special{margin-top:3px;line-height:1.35;color:#ffe7ae;font-size:clamp(13px,calc(14*var(--u)),18px)}
+#sHud .s-special strong{color:#ffce63}
+#sHud .s-sig-time{color:#8deed7}
+#sHud .s-entrance{pointer-events:none;display:flex;align-items:center;gap:calc(10*var(--u));position:absolute;left:50%;top:56%;transform:translateX(-50%);width:max-content;padding:0 calc(32*var(--u)) 0 calc(15*var(--u));text-align:left;background:linear-gradient(90deg,transparent,#190e20f0 23%,#341728f2 73%,transparent);animation:arrive 1.85s both}
+#sHud .s-entrance.above{top:24%}
+#sHud .s-entrance img{height:min(13vh,calc(96*var(--u)));width:min(13vh,calc(96*var(--u)));object-fit:contain;filter:drop-shadow(0 3px 5px #090412)}
+#sHud .s-entrance b{display:block;font:900 clamp(19px,calc(24*var(--u)),32px)/1.2 "Noto Serif TC",serif;letter-spacing:.12em;color:#ffdc97}
+#sHud .s-entrance span,#sHud .s-entrance small{font-size:clamp(12px,calc(14*var(--u)),19px);color:#ffcfcc}
+#sHud .s-entrance.still{animation:none}
+@keyframes arrive{0%{opacity:0;transform:translateX(-62%)}15%,78%{opacity:1;transform:translateX(-50%)}100%{opacity:0;transform:translateX(-42%)}}
+
+/* Use the existing tower card and gold frame. No extra row of controls. */
+#sHud .s-cards .card.wave-pick{filter:brightness(1.23) drop-shadow(0 0 5px #ffbe53);transform:translateY(calc(-4*var(--u)))}
+#sHud .s-cards .card.wave-pick .nm{color:#fff1ac}
+#sHud .s-guide{max-width:calc(100vw - 26px);white-space:normal;line-height:1.35}
+
+#sHud .s-ok:not([hidden]){display:grid;grid-template-columns:1fr 1.55fr;width:min(calc(268*var(--u)),calc(100vw - 20px));gap:calc(6*var(--u));pointer-events:none}
+#sHud .s-ok button{padding:0 6px;pointer-events:auto}
+#sHud .s-ok .yes:disabled{filter:saturate(.2);opacity:.78}
+#sHud .build-balance{grid-column:1/-1;color:#fff4da;background:#1d1729f2;padding:6px 8px;border:1px solid #9f7950;border-radius:10px;text-align:center;line-height:1.35}
+#sHud .build-balance b,#sHud .build-balance small{display:block;font-size:max(14px,calc(15*var(--u)))}
+#sHud .build-balance small{color:#ffe190}

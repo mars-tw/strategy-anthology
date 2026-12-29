@@ -293,7 +293,7 @@ const MAPS = {
     ],
     buildPads: [{ id: "front-arrow", x: 888, y: 72, zone: "front" }, { id: "front-control", x: 744, y: 216, zone: "front" }, { id: "island-upper", x: 552, y: 360, zone: "crossfire" }, { id: "island-lower", x: 312, y: 456, zone: "crossfire" }, { id: "rear-main", x: 696, y: 504, zone: "rear" }],
     landmarks: [{ id: "rift-gate", kind: "gate", x: 924, y: 126, radius: 24 }, { id: "obsidian-spire", kind: "spire", x: 528, y: 360, radius: 28 }, { id: "sanctuary", kind: "altar", x: 900, y: 556, radius: 35 }],
-    routeTips: ["入口在右上！弓箭和寒冰先放東側，別照習慣放左邊。", "熔池和黑曜堤都不能蓋塔，挑島台邊緣集中打。", "南岸尾線很長，留一座打得遠的塔，收殘血的獵犬。"],
+    routeTips: ["先在入口旁蓋弓箭塔和寒冰塔，讓怪一進來就慢下來。", "熔池和黑曜堤都不能蓋塔，挑島台邊緣集中打。", "南岸尾線很長，留一座打得遠的塔，收殘血的獵犬。"],
   },
 };
 

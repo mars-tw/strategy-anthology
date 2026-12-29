@@ -60,7 +60,6 @@
  #journey .journey-map-art {aspect-ratio:2/1;flex:none}
  #journey .journey-map-col {max-width:760px;width:100%;justify-self:center}
  #journey .journey-info {max-width:760px;width:100%;justify-self:center}
- #mhRoot #mhEndless {max-width:720px;margin:auto;height:100%}
 }
 @media(orientation:landscape) and (max-height:540px) {
  #journey .journey-info {gap:6px}
@@ -76,7 +75,6 @@
 }
 @media(orientation:landscape) and (min-height:600px) {
  #mhRoot {--bar:74px;--dock:96px;padding-inline:max(5vw,env(safe-area-inset-left),env(safe-area-inset-right))}
- #mhRoot .mh-nav {padding-inline:16%}
  #mhRoot .mh-nav img {height:49px;width:49px}
  #mhRoot .mh-nav button {font-size:16px}
 }

@@ -300,6 +300,11 @@
     p.talentPoints += awards.talentPoints;
     if (run.mode === "classic" || run.stageId) {
       grantStones(p, awards);
+      // The activeRun sequence check above also guards retries and old saves.
+      if (run.mode==="classic" && run.wave%10===0) {
+        awards.stones+=2;
+        p.stones+=2;
+      }
       grantLimited(p, awards);
       grantDrop(p, awards, event.rolls);
     }

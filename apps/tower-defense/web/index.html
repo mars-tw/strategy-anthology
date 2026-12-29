@@ -684,15 +684,18 @@
     body { padding-bottom: max(4px,env(safe-area-inset-bottom)); }
   }
 </style>
-<link rel="stylesheet" href="src/presentation.css?v=td-r95-v1" />
-<link rel="stylesheet" href="src/journey.css?v=td-r95-v1" />
-<link rel="stylesheet" href="src/growth-panel.css?v=td-r95-v1" />
-<link rel="stylesheet" href="src/home.css?v=td-r95-v1" />
-<link rel="stylesheet" href="src/enemy-codex.css?v=td-r95-v1" />
-<link rel="stylesheet" href="src/hero-hall.css?v=td-r95-v1" />
-<link rel="stylesheet" href="src/rewards-mobile.css?v=td-r95-v1" />
-<link rel="stylesheet" href="src/skin.css?v=td-r95-v1" />
-<link rel="stylesheet" href="src/stage/hud.css?v=td-r95-v1" />
+<link rel="stylesheet" href="src/presentation.css?v=td-r99-v1" />
+<link rel="stylesheet" href="src/journey.css?v=td-r99-v1" />
+<link rel="stylesheet" href="src/growth-panel.css?v=td-r99-v1" />
+<link rel="stylesheet" href="src/home.css?v=td-r99-v1" />
+<link rel="stylesheet" href="src/enemy-codex.css?v=td-r99-v1" />
+<link rel="stylesheet" href="src/hero-hall.css?v=td-r99-v1" />
+<link rel="stylesheet" href="src/rewards-mobile.css?v=td-r99-v1" />
+<link rel="stylesheet" href="src/skin.css?v=td-r99-v1" />
+<link rel="stylesheet" href="src/stage/hud.css?v=td-r99-v1" />
+<link rel="stylesheet" href="src/i18n.css?v=td-r99-v1">
+<script src="src/locale-data.js?v=td-r99-v1"></script>
+<script src="src/i18n.js?v=td-r99-v1"></script>
 </head>
 <body>
   <!-- 鍵盤快捷鍵和舊流程共用的動作，畫面上看不到；看得到的按鈕都在 stage/hud.js -->
@@ -782,7 +785,8 @@
         <h2><img src="assets/items/r93/settings.png" alt="">遊戲設定</h2>
         <button class="settings-close" id="settingsClose" aria-label="關閉">×</button>
       </div>
-      <section class="settings-section">
+      <label data-play-language translate="no"><span>語言</span><select aria-label="語言"></select></label>
+    <section class="settings-section">
         <h3>畫面</h3>
         <div class="perf-segment" id="perfModeGroup" role="group" aria-label="畫面">
           <button type="button" data-perf-mode="high">精緻</button>
@@ -806,7 +810,6 @@
           <label class="juice-toggle"><input type="checkbox" id="reducedEffectsToggle"> 少一點閃光和震動</label>
           <label class="juice-toggle"><input type="checkbox" id="audioMuteToggle"> 靜音</label>
         </div>
-
         <label class="juice-volume">音效
           <input type="range" id="audioVolumeRange" min="0" max="100" step="5" aria-label="音效音量">
         </label>
@@ -820,8 +823,8 @@
           <p role="status" id="rewardPrivacyStatus"></p>
         </section>
         <nav class="about-game" aria-label="遊戲資訊"><a target="_blank" rel="noopener noreferrer" href="https://mars-tw.github.io/tower-defense-skill/privacy.html">隱私政策</a><a target="_blank" rel="noopener noreferrer" href="https://mars-tw.github.io/tower-defense-skill/support.html">遊戲支援</a></nav>
-        <div class="version-line" id="versionNumber">版本 1.0.3</div>
-
+        <div class="version-line" id="versionNumber">版本 1.1.0</div>
+        
       </section>
       <section class="settings-section">
         <h3>備份進度</h3>
@@ -910,35 +913,37 @@
       <button type="button" class="draft-skip" id="relicSkipBtn">這次先不要</button>
     </div>
   </div>
-  <script src="src/tap-guard.js?v=td-r95-v1"></script>
-  <script src="src/config.js?v=td-r95-v1"></script>
-  <script src="src/stage/ready.js?v=td-r95-v1"></script>
-  <script src="src/heroes.js?v=td-r95-v1"></script>
-  <script src="src/limited-heroes.js?v=td-r95-v1"></script>
-  <script src="src/rules.js?v=td-r95-v1"></script>
-  <script src="src/boss-moves.js?v=td-r95-v1"></script>
-  <script src="src/campaign-data.js?v=td-r95-v1"></script>
-  <script src="src/campaign.js?v=td-r95-v1"></script>
-  <script src="src/progression.js?v=td-r95-v1"></script>
-  <script src="src/expedition.js?v=td-r95-v1"></script>
-  <script src="src/operations.js?v=td-r95-v1"></script>
-  <script src="src/lore.js?v=td-r95-v1"></script>
-  <script src="src/sound.js?v=td-r95-v1"></script>
-  <script src="src/stage/backend.js?v=td-r95-v1"></script>
-  <script src="src/stage/art.js?v=td-r95-v1"></script>
-  <script src="src/stage/show.js?v=td-r95-v1"></script>
-  <script src="src/stage/stage.js?v=td-r95-v1"></script>
-  <script src="src/game.js?v=td-r95-v1"></script>
-  <script src="src/autoplay.js?v=td-r95-v1"></script>
-  <script src="src/growth-panel.js?v=td-r95-v1"></script>
-  <script src="src/journey.js?v=td-r95-v1"></script>
-  <script src="src/enemy-codex.js?v=td-r95-v1"></script>
-  <script src="src/hero-drill.js?v=td-r95-v1"></script>
-  <script src="src/hero-hall.js?v=td-r95-v1"></script>
-  <script src="src/mobile-home.js?v=td-r95-v1"></script>
-  <script src="src/ui.js?v=td-r95-v1"></script>
-  <script src="src/rewards-mobile.js?v=td-r95-v1"></script>
-  <script src="src/stage/hud.js?v=td-r95-v1"></script>
-
+  <script src="src/tap-guard.js?v=td-r99-v1"></script>
+  <script src="src/config.js?v=td-r99-v1"></script>
+  <script src="src/stage/ready.js?v=td-r99-v1"></script>
+  <script src="src/heroes.js?v=td-r99-v1"></script>
+  <script src="src/limited-heroes.js?v=td-r99-v1"></script>
+  <script src="src/rules.js?v=td-r99-v1"></script>
+  <script src="src/tactics.js?v=td-r99-v1"></script>
+  <script src="src/terrain.js?v=td-r99-v1"></script>
+  <script src="src/boss-moves.js?v=td-r99-v1"></script>
+  <script src="src/campaign-data.js?v=td-r99-v1"></script>
+  <script src="src/campaign.js?v=td-r99-v1"></script>
+  <script src="src/progression.js?v=td-r99-v1"></script>
+  <script src="src/expedition.js?v=td-r99-v1"></script>
+  <script src="src/operations.js?v=td-r99-v1"></script>
+  <script src="src/lore.js?v=td-r99-v1"></script>
+  <script src="src/sound.js?v=td-r99-v1"></script>
+  <script src="src/stage/backend.js?v=td-r99-v1"></script>
+  <script src="src/stage/art.js?v=td-r99-v1"></script>
+  <script src="src/stage/show.js?v=td-r99-v1"></script>
+  <script src="src/stage/stage.js?v=td-r99-v1"></script>
+  <script src="src/signatures.js?v=td-r99-v1"></script>
+  <script src="src/game.js?v=td-r99-v1"></script>
+  <script src="src/autoplay.js?v=td-r99-v1"></script>
+  <script src="src/growth-panel.js?v=td-r99-v1"></script>
+  <script src="src/journey.js?v=td-r99-v1"></script>
+  <script src="src/enemy-codex.js?v=td-r99-v1"></script>
+  <script src="src/hero-drill.js?v=td-r99-v1"></script>
+  <script src="src/hero-hall.js?v=td-r99-v1"></script>
+  <script src="src/mobile-home.js?v=td-r99-v1"></script>
+  <script src="src/ui.js?v=td-r99-v1"></script>
+  <script src="src/rewards-mobile.js?v=td-r99-v1"></script>
+  <script src="src/stage/hud.js?v=td-r99-v1"></script>
 </body>
 </html>

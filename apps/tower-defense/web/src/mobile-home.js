@@ -36,8 +36,8 @@
   function present(id) { if (!api) return; detach(); host = $(id); host.append(root); host.classList.add("mh-host"); if (!root.children.length) build(); go("city"); }
   const press = (key, v) => root.querySelectorAll(`[data-${key}]`).forEach(b => b.setAttribute("aria-pressed", String(b.dataset[key] === v)));
   function endless() {
-    const m = list()[map], meta = api.loadMeta(); press("long", long); press("difficulty", level); press("endauto", auto ? "yes" : "no"); $("mhBest").textContent = long === "twelve" ? "守完 12 波就贏，中間會挑祝福" : `守到倒下為止。你最遠守到第 ${meta.bestByDiff?.[level] || 0} 波`;
-    $("mhStageImage").src = api.preview(m.id); $("mhStageImage").alt = m.label; $("mhStageLabel").textContent = m.label; $("mhBoss").textContent = LEVELS.find(l => l[0] === level)[2] + (long === "twelve" ? "。" : `，每 ${win.TD.config.DIFFICULTIES[level].bossEvery} 波來一隻首領。`);
+    const m = list()[map], meta = api.loadMeta(); press("long", long); press("difficulty", level); press("endauto", auto ? "yes" : "no"); $("mhBest").textContent = long === "twelve" ? "守完 12 波就贏，中間會挑祝福" : `每 10 波選祝福、拿 2 石。紀錄 ${meta.bestByDiff?.[level] || 0} 波`;
+    $("mhStageImage").src = api.preview(m.id); $("mhStageImage").alt = m.label; $("mhStageLabel").textContent = m.label; $("mhBoss").textContent = LEVELS.find(l => l[0] === level)[2] + (long === "twelve" ? "。" : `，每 ${win.TD.config.DIFFICULTIES[level].bossEvery} 波換一位首領。`);
   }
   function refresh() {
     if (!active()) return; const m = api.loadMeta(), p = win.TDProgression.inspect(m), s = next(), all = p.cleared[s.id]; $("mhSouls").textContent = m.soulCrystal; $("mhStones").textContent = p.stones; $("mhPlay").querySelector("b").textContent = all ? "再守一次王城" : `第 ${s.id} 關　開戰`; $("mhPlay").querySelector("small").textContent = `${s.mapName}　守 ${s.finalWave} 波${s.finale ? "　首領" + s.finale.name : ""}`;

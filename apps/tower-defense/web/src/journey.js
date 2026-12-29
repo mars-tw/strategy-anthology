@@ -62,7 +62,7 @@
   function isAuto(){return automatic && runningId===TD.state().runId;}
   function step(){
     const s=TD.state();
-    if(!isAuto() || frozen || s.over || s.paused || s.saveBlocked || document.hidden || api.blocked()) return;
+    if(!isAuto() || frozen || s.gift || s.over || s.paused || s.saveBlocked || document.hidden || api.blocked()) return;
     const available=s.betweenWaves ? api.owned().filter(id=>TD.config.HEROES[id]) : [];
     const chosen=selectedParty ? [...new Set(selectedParty)].filter(id=>available.includes(id)) : [];
     const allies=(chosen.length?chosen:available).map(id=>({id,deploy:()=>api.deploy(id)}));
@@ -234,6 +234,14 @@
     summary.textContent=fragments.join("　·　");
     line.append(summary);
     $("metaResult").prepend(line);
+    document.getElementById("lossGrowth")?.remove();
+    if (!run?.victory) {
+      const b=document.createElement("button");
+      b.id="lossGrowth"; b.type="button";
+      b.textContent="先去強化　·　"+progress().stones+" 石";
+      b.onclick=()=>{stop();open("results","growth");};
+      line.append(b);
+    }
     if(session && run?.runId===runningId) {
       session.played++;session.left--;
       session.souls+=(s.runSoulEarned||0)+(s.runMissionSoulEarned||0)+(s.runOperationSoulEarned||0);
@@ -288,7 +296,7 @@
   }
   function offerRevive(id){
     if(!canAd("revive") || !navigator.onLine || !progress().cleared[3])return false;
-    prompt.innerHTML='<h2 id="journeyPromptTitle">女神倒下了</h2><p>看完廣告，她會恢復 30% 生命，塔都還在，從這裡接著守。這一局只有一次。</p><button type="button" id="takeRevive">看廣告復活</button><button type="button" id="endJourneyRun">直接結算</button>';
+    prompt.innerHTML='<h2 id="journeyPromptTitle" tabindex="-1" autofocus>女神倒下了</h2><p>看完廣告，她會恢復 30% 生命，塔都還在，從這裡接著守。這一局只有一次。</p><button type="button" id="takeRevive">看廣告復活</button><button type="button" id="endJourneyRun">直接結算</button>';
     let pending=false,done=false;
     const finish=earned=>{
       if(done||id!==TD.state().runId)return;
@@ -340,7 +348,10 @@
       runningId=TD.state().runId;
       setAuto(active);
       if (!active && session) session.kind="once";
-      api.refresh();notify(active?"開始自動戰鬥，你休息一下":"換回手動了，交給你");
+      api.refresh();
+      const msg=active?"已開啟自動戰鬥":"已切回手動";
+      if(win.TDHud?.tip && document.documentElement.classList.contains("stage-battle"))win.TDHud.tip(msg);
+      else notify(msg);
     };
     $("overlay").addEventListener("click",e=>{
       if(e.target.closest("button,a") && e.target.id!=="stopChain")stop();

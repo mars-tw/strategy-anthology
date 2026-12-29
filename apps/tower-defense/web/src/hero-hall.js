@@ -54,7 +54,8 @@
     return {
       hero, owned, rarity, event,
       level: Math.max(1, natural(bond?.level)),
-      source: event?.source || "召喚就抽得到",
+      source: event?.source || "召喚時有機會獲得",
+      actor: win.TDLimited?.variant(hero.id,costume) || hero.id,
       image: win.TDLimited?.portrait(hero.id, costume) || hero.portrait,
       stand: win.TDStageArt?.stand(costume || hero.id),
       style: event && costume === win.TDLimited.skins[hero.id] ? win.TDLimited.styles[hero.id] : "",
@@ -66,21 +67,19 @@
     const { hero, rarity, style, event, owned, source, level } = data;
     const stage = div("feature");
     stage.dataset.rarity = hero.rarity;
-    const art = div("art", div("halo"), img(data.stand || data.image, hero.name), stars(rarity.stars));
-    const title = div("title", el("h3", "", hero.name),
-      el("span", "rarity", style || event?.title || rarity.label));
-    const role = elements[hero.element] + " · " + (hero.role === "melee" ? "近戰" : "遠程");
-    const stats = div("stats", el("span", "", role),
-      el("span", "", "攻 " + hero.atk), el("span", "", "每秒 " + hero.atkRate + " 下"));
-    const sourceLine = div("source", el("span", "", owned ? "羈絆 Lv." + level : "未取得"),
-      el("span", "", source));
-    const info = div("details", title, stats, el("p", "desc", hero.desc), sourceLine);
-    if (owned && typeof api.detail === "function") {
-      const open = button("detail", "查看" + hero.name + "的羈絆詳情", () => {
-        if (Array.from(api.owned()).includes(hero.id)) api.detail(hero.id);
-      }, art, el("span", "more", "詳情 ›"));
-      stage.append(open, info);
-    } else stage.append(art, info);
+    stage.classList.add("hh-theater");
+    const art=win.TDStageShow.showcase(data.actor,hero.name);
+    const role=elements[hero.element]+" · "+(hero.role==="melee"?"近戰":"遠攻");
+    const info=div("details",el("span","rarity",style || event?.title || rarity.label),
+      el("h3","who",hero.name),stars(rarity.stars),
+      el("span","role",role),el("p","desc",hero.desc));
+    if(owned && typeof api.detail==="function") {
+      const open=button("bond","查看"+hero.name+"的羈絆詳情",()=>{
+        if(Array.from(api.owned()).includes(hero.id))api.detail(hero.id);
+      },"羈絆 "+level+" 級");
+      info.append(open);
+    } else info.append(el("span","how",source));
+    stage.append(art,info);
     return stage;
   }
 

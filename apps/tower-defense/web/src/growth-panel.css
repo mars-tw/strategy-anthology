@@ -92,7 +92,16 @@
 @media (hover: hover) {
   .growth-panel button:not(:disabled):hover { border-color: #f5dc9d; filter: brightness(1.12); }
 }
-.growth-panel .growth-status { color: var(--gp-green); font-size: 13px; }
+.growth-panel .growth-status {
+  color: var(--gp-green); font-size: 13px; line-height: 1.4;
+  padding: 6px 8px; border: 1px solid transparent; border-radius: 7px;
+}
+/* Keep the result visible even when the item is near the bottom of the list. */
+.growth-panel .growth-status:is([data-feedback],[data-error]) {
+  position: sticky; top: 0; z-index: 1; background: #201732;
+  border-color: #846845; box-shadow: 0 3px 8px #0b081952;
+}
+.growth-panel :is(button,select) { scroll-margin-block-start: 52px; }
 .growth-panel .growth-status[data-error="true"] { color: #ffb4a3; }
 .growth-panel .growth-feature, .growth-panel .growth-guardian {
   display: grid; grid-template-columns: minmax(60px, 25%) minmax(0, 1fr);

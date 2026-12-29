@@ -58,7 +58,7 @@
     const state = window.TD?.state?.() || {};
     const rewards = state.permanentAwards || {};
     const victory = overlay.classList.contains("campaign-won") || !!state.victory ||
-      overlay.getAttribute("aria-label")?.includes("勝利");
+      (window.PlayLocale?.original(overlay,"aria-label")||overlay.getAttribute("aria-label"))?.includes("勝利");
     frame.classList.toggle("defeated",!victory);
     crest.src = icon(victory ? "cup" : "defeat").src;
     const diff = window.TD?.getDifficulty?.()?.label;

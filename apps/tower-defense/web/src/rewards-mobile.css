@@ -171,6 +171,10 @@
 }
 #gachaOverlay .reveal-hero {font-size:0;filter:drop-shadow(0 4px #130c1f) drop-shadow(0 0 18px var(--rev-glow))}
 #gachaOverlay .reveal-hero img {width:clamp(138px,29dvh,236px);height:auto;aspect-ratio:1;}
+#gachaOverlay .reveal-hero img.summon-stand {
+  display:block;object-fit:contain;object-position:center;
+  border:0;border-radius:0;background:none;max-width:100%;
+}
 #gachaOverlay .summon-badge {
   padding:4px 14px;border-radius:5px;background:#2a1d3f;color:#f4ddb0;
   font-size:14px;font-weight:800;letter-spacing:.04em;border:1px solid #584081;

@@ -57,7 +57,9 @@
   // ===== 遊戲狀態 =====
   let state;
   // 規則發生什麼事，通知畫面和聲音；測試裡沒有它們也能跑。
-  function stageEvent(kind, data) { if (window.TDStage) window.TDStage.on(kind, data); if (window.TDSound) window.TDSound.on(kind, data); }
+  function stageEvent(kind, data) {
+    if (kind==="move" && state) staggerHeroes(data.e);
+    if (window.TDStage) window.TDStage.on(kind, data); if (window.TDSound) window.TDSound.on(kind, data); }
   // Physics always advances at 60 Hz; rendering follows the display refresh rate.
   // Only this scheduler owns RAF. Debug/manual simulations can still hold running
   // without starting the live scheduler (used by the existing balance harness).
@@ -306,7 +308,7 @@
   function skillStat(id, key) {
     const def = SKILLS[id];
     if (!def) return undefined;
-    if (key === "cooldown") return def.cooldown * expeditionModifier("skillCooldownMul");
+    if (key === "cooldown") return def.cooldown * expeditionModifier("skillCooldownMul") * Math.pow(.9, Math.min(8,state.boons.echo||0));
     if (key === "freezeDur" && id === "freeze") return def.freezeDur * expeditionModifier("frostDurationMul");
     return def[key];
   }
@@ -379,7 +381,7 @@
       selectedGoddess: false,     // R64：直接點女神後顯示就地升級
       skillCooldowns: {},         // 技能冷卻計時
       speed: 1,                    // 遊戲速度倍率
-      towerSeq: 0,
+      towerSeq: 0, boons: {}, lastGift: 0, gift: null,
       enemySeq: 0,
       advisorMode: "control",
       debugIgnoreTerrain: false,
@@ -458,7 +460,7 @@
     }) || state.heroes.some((hero) => HEROES[hero.id] && HEROES[hero.id].atk > 0);
   }
   function startWave() {
-    if (state.over || !state.betweenWaves || state.awaitingRevive || state.saveBlocked) return false;
+    if (state.gift || state.over || !state.betweenWaves || state.awaitingRevive || state.saveBlocked) return false;
     if (isExpedition() && (!state.betweenWaves || state.expedition.draft || state.expedition.completed)) return false;
     if (state.wave === 0 && !state.waitFirstTower && !canStartFirstWave()) {
       log("先蓋一座攻擊塔，或派英雄上場，再開第 1 波。", "bad");
@@ -589,7 +591,7 @@
     const quality = window.TDProgression?.ITEMS[state.growth?.equipped?.[slot]]?.quality;
     const itemBonus = quality ? ({common:3,fine:4,epic:5,legendary:6,limited:6}[quality] + (key === "atk" ? 2*(state.growth.slots?.[slot] || 0) : 0)) / 100 : 0;
     if (key === "atkRate") return value * (1 + itemBonus);
-    return Math.round(value * (1 + bonus + itemBonus)) * expeditionModifier("heroDamageMul");
+    return Math.round(value * (1 + bonus + itemBonus)) * expeditionModifier("heroDamageMul") * (1 + .2*(state.boons.vow||0));
   }
 
   function applyAffixWaveStart(wave) {
@@ -602,9 +604,18 @@
     log(`餘震把${TOWERS[tw.type].name}震到停火 ${affix.towerStunDuration || 2} 秒。`, "bad");
   }
 
+  // Keep the map guardian first, then rotate the actual boss and moves
+  // together in endless mode. Campaign and 12-wave finales stay authored.
+  function bossLook(wave=state.wave) {
+    const local=bossMoves.idFor(state.mapId,state.stageId);
+    if(isExpedition())return local;
+    const ids=Object.keys(bossMoves.BOSSES);
+    const index=Math.max(0,Math.floor(wave/getDifficulty().bossEvery)-1);
+    return ids[(Math.max(0,ids.indexOf(local))+index)%ids.length];
+  }
   function spawnEnemy(spec) {
     const enemy = createEnemy(spec);
-    if (bossMoves && enemy.boss) bossMoves.dress(enemy, state.mapId, state.stageId);
+    if (bossMoves && enemy.boss) bossMoves.dress(enemy, state.mapId, state.stageId, bossLook());
     enemy._waveTracked = true;
     state.enemies.push(enemy);
     if (enemy.boss) stageEvent("boss", { e: enemy });
@@ -630,7 +641,7 @@
 
   // 首領招式的規則在 boss-moves.js，這裡只借它看得到的東西。
   const bossMoves = window.TDBossMoves;
-  const bossWorld = () => ({ clock: state.clock, towers: state.towers, power: effectiveTowerDamage, say: stageEvent, log: (text) => log(text, "bad"),
+  const bossWorld = () => ({ state, clock: state.clock, towers: state.towers, power: effectiveTowerDamage, say: stageEvent, log: (text) => log(text, "bad"),
     minion(type, count, boss) {
       const scale = boss.maxHp / Math.max(1, ENEMIES[boss.type].hp);
       for (let i = 0; i < count; i++) {
@@ -687,7 +698,7 @@
   function applyDamage(e, amount, opts) {
     if (!e || e._dead || e._leaked) return 0;
     opts = opts || {};
-    let dmg = Math.max(0, amount || 0) * thunderSlowModifier(e, opts.element);
+    let dmg = Math.max(0, amount || 0) * thunderSlowModifier(e, opts.element) * (e.terrainDamage ?? 1) * (e.beaconExpose || 1);
     if (dmg <= 0) return 0;
     e._dodgedLastHit = false;
     e._reflectedLastHit = false;
@@ -724,12 +735,15 @@
       if (shieldHit > 0) e._lastHitAt = state.clock;
     }
     if (dmg > 0) {
-      if (!opts.noVuln && e.vulnUntil > state.clock && (e.vulnMult || 1) > 1) dmg *= e.vulnMult;
+      // 連心咒獨立到期。普通攻擊留下的記號不能把四成增傷一直延下去。
+      if (!opts.noVuln) dmg *= Math.max(e.vulnUntil > state.clock ? e.vulnMult || 1 : 1,
+        e.runeUntil > state.clock ? 1.4 : 1);
       e.hp -= dmg;
     }
     const hpDealt = Math.max(0, hpBefore - Math.max(0, e.hp));
     const shieldDealt = Math.max(0, shieldBefore - Math.max(0, e.shield || 0));
     const totalDealt = hpDealt + shieldDealt;
+    if (totalDealt > 0) window.TDTerrain?.hit(state, e, opts, stageEvent);
     if (totalDealt > 0 && !opts.noHitFlash) stageEvent("damage", { e, amount: totalDealt, source: opts.source, mult: elementMultiplier(opts.element, e.element) });
     if (totalDealt > 0 && e.hp > 0 && !opts.noHitFlash && !(e.hurtUntil > state.clock)) {
       e.hurtUntil = state.clock + ENEMY_HURT_TIME;
@@ -827,22 +841,29 @@
   function towerDisabled(tw) {
     return (tw.stunnedUntil || 0) > state.clock || (tw.mutedUntil || 0) > state.clock;
   }
+  const signatureEnv = {
+    stat: towerStat, disabled: towerDisabled, target: acquireTarget, say: stageEvent,
+    deal: dealDamage, poison: applyPoison
+  };
 
   function updateBeaconAuras() {
     for (const e of state.enemies) {
       if (!e || e._dead) continue;
-      e.beaconSlowUntil = 0;
-      e.beaconSlowFactor = 1;
+      e.beaconSlowUntil = e.soulUntil > state.clock ? e.soulUntil : 0;
+      e.beaconSlowFactor = e.beaconSlowUntil ? (e.boss ? .6 : .25) : 1;
       e.revealedUntil = 0;
+      e.beaconExpose = 1;
     }
     for (const tw of state.towers) {
       const def = TOWERS[tw.type];
       if (!def || !def.slowAura || towerDisabled(tw)) continue;
       const range = towerStat(tw, "range");
-      const factor = 1 - def.slowAura;
+      const factor = 1 - towerStat(tw, "slowAura");
+      const expose = tw.route==="split" ? (tw.level>=6 ? 1.2 : 1.12) : 1;
       for (const e of state.enemies) {
         if (!e || e._dead || Math.hypot(e.x - tw.x, e.y - tw.y) > range) continue;
         e.revealedUntil = Math.max(e.revealedUntil || 0, state.clock + 0.2);
+        e.beaconExpose = Math.max(e.beaconExpose, expose);
         e.beaconSlowUntil = Math.max(e.beaconSlowUntil || 0, state.clock + 0.2);
         e.beaconSlowFactor = Math.min(e.beaconSlowFactor || 1, factor);
       }
@@ -873,7 +894,7 @@
     engineMetrics.frames++;
     if (window.TDStage) window.TDStage.tick(wallDt);
     updatePerformanceMonitor(timestamp);
-    if (state.running && liveLoopActive && !state.over && !state.paused) {
+    if (state.running && liveLoopActive && !state.over && !state.paused && !state.gift) {
       const speed = Math.max(1, Math.min(3, Number(state.speed) || 1)) * (window.TDStage ? window.TDStage.timeScale() : 1) * (state.waitFirstTower ? .22 : 1);
       frameAccumulator += wallDt * speed;
       engineMetrics.droppedSeconds += Math.max(0, elapsed - wallDt) * speed;
@@ -882,7 +903,7 @@
         frameAccumulator = Math.max(0, frameAccumulator - FIXED_STEP);
         engineMetrics.lastSteps++;
         engineMetrics.steps++;
-        if (state.over || state.paused || !state.running) { frameAccumulator = 0; break; }
+        if (state.over || state.paused || state.gift || !state.running) { frameAccumulator = 0; break; }
       }
       if (frameAccumulator >= FIXED_STEP) {
         const remainder = frameAccumulator % FIXED_STEP;
@@ -928,7 +949,7 @@
   }
 
   function update(dt) {
-    if (!(dt > 0) || !Number.isFinite(dt) || state.over || state.awaitingRevive || state.saveBlocked) return;
+    if (!(dt > 0) || !Number.isFinite(dt) || state.over || state.awaitingRevive || state.saveBlocked || state.gift || state.paused) return;
     for (const group of [state.enemies, state.heroes, state.bullets]) {
       for (const entity of group) { entity._renderPrevX = entity.x; entity._renderPrevY = entity.y; }
     }
@@ -985,6 +1006,7 @@
     updateEnemyAbilities(dt);
     if (bossMoves) for (const e of state.enemies) if (e.move) bossMoves.step(e, dt, bossWorld());
     updateBeaconAuras();
+    window.TDTerrain?.step(state, stageEvent);
 
     // 敵人移動
     for (const e of state.enemies) {
@@ -996,7 +1018,7 @@
       if (state.stageId) frostFactor = window.TDCampaign.slowFactor(state.stageId,e.id,frostFactor);
       const beaconFactor = e.beaconSlowUntil > state.clock ? e.beaconSlowFactor : 1;
       const spd = frozen ? 0 : e.speed * Math.min(frostFactor, beaconFactor) * (e.move ? bossMoves.speed(e, state.clock) : 1);
-      let remaining = spd * dt;
+      let remaining = spd * dt * (e.terrainSpeed ?? 1);
       const movedFrom=e.walkDist;
       // Keep unspent distance at corners. This also handles zero-length waypoints.
       while (!e._leaked) {
@@ -1039,8 +1061,11 @@
 
     // 塔射擊
     for (const tw of state.towers) {
-      if (TOWERS[tw.type].support) continue;
       if (towerDisabled(tw)) continue;
+      if (TOWERS[tw.type].support) {
+        window.TDSignatures?.pulse(state, tw, signatureEnv);
+        continue;
+      }
       tw.cd = Math.max(-dt, tw.cd - dt);
       if (tw.cd > 0) continue;
       const target = acquireTarget(tw);
@@ -1079,8 +1104,10 @@
         if (state.expedition.completed) state.victory = true;
       }
       state.goddess.hp = Math.min(state.goddess.maxHp, state.goddess.hp + (state.growth?.activeGuard === "heal" ? state.growth.goddess.heal * 2 : 0));
-      const bonus = Math.round(waveGoldBonus(state.wave) * ((state.mapDef && state.mapDef.goldMul) || 1) * affixMul("waveGoldMul")) + expeditionGold; // 經典獎勵 + 當波一次性遠征獎勵
+      const bonus = Math.round(waveGoldBonus(state.wave) * ((state.mapDef && state.mapDef.goldMul) || 1) * affixMul("waveGoldMul")) + expeditionGold + (state.boons.income||0)*20; // 經典獎勵 + 當波一次性遠征獎勵
       state.gold += bonus;
+      state.goddess.hp = Math.min(state.goddess.maxHp, state.goddess.hp+(state.boons.spring || 0)*8);
+      window.TDTactics?.offer(state);
       const telemetry = state.combatTelemetry && state.combatTelemetry.waves[state.wave];
       if (telemetry) {
         telemetry.waveGold = bonus;
@@ -1101,7 +1128,7 @@
           window.__tdWaveCleared({
             runId: state.runId, mode: state.mode, stageId: state.stageId, finalWave: state.expedition?.finalWave || 0,
             bossKilled: !!telemetry?.bossKills, bossWave: !!telemetry?.bossSpawned,
-            heroGrowth: state.heroes.map(h=>({id:h.id,xp:h.runXp || 0})),
+            heroGrowth: state.heroes.filter(h=>!h.guest).map(h=>({id:h.id,xp:h.runXp || 0})),
             wave: state.wave,
             reward: soulReward,
             total: state.runSoulEarned,
@@ -1261,10 +1288,98 @@
     return 0;
   }
 
+  // Manual abilities run on the same fixed clock as the attack pose. A miss
+  // still plays recovery, but never spends the cooldown.
+  const aliveTarget=e=>!e._dead && !e._leaked && e.hp>0;
+  function staggerHeroes(e){
+    if(!e || !state.heroes)return;
+    for(const h of state.heroes) {
+      if(h.command || h.stagger || Math.hypot(h.x-e.x,h.y-e.y)>112)continue;
+      const down=Math.hypot(h.x-e.x,h.y-e.y)<=58;
+      h.stagger={elapsed:0,down,duration:down?1.05:.28};
+      h.attackPhase="idle"; h.attackTarget=null; h.moving=false;
+    }
+  }
+  function castHero(uid,x,y){
+    const h=state.heroes.find(actor=>actor.uid===uid);
+    if(!h || !window.TDTactics || h.command || h.stagger || h.skillReady>state.clock ||
+       state.over || state.paused || state.awaitingRevive || state.saveBlocked ||
+       state.betweenWaves || isSkillLocked() || !Number.isFinite(x) || !Number.isFinite(y))return false;
+    const a=window.TDTactics.command(h);
+    if(!state.enemies.some(e=>aliveTarget(e) && Math.hypot(e.x-x,e.y-y)<=a.radius))return false;
+    h.attackPhase="idle"; h.attackTarget=null; h.moving=false;
+    h.command={...a,x,y,t:0,hitAt:.34,hit:false};
+    playSfx("summon");
+    return true;
+  }
+  function chainLightning(source,damage,ignored,owner){
+    const arcs=[];
+    let from=source;
+    for(let i=0;i<3;i++){
+      const next=state.enemies.filter(e=>aliveTarget(e) && !ignored.has(e) &&
+          Math.hypot(e.x-from.x,e.y-from.y)<=154)
+        .sort((a,b)=>Math.hypot(a.x-from.x,a.y-from.y)-Math.hypot(b.x-from.x,b.y-from.y))[0];
+      if(!next)break;
+      ignored.add(next);
+      if(!applyDamage(next,damage*Math.pow(.8,i),{source:"skill",element:"thunder"}))break;
+      if(next.hp<=0){killEnemy(next);if(owner)grantXp(owner,next);}
+      arcs.push(next);from=next;
+    }
+    if(arcs.length)stageEvent("skill",{id:"thunder",x:source.x,y:source.y,targets:arcs});
+    return arcs.length;
+  }
+  function resolveCommand(h,a){
+    const element=HEROES[h.id].element, power=heroBattleStat(h,"atk")*a.scale;
+    const targets=state.enemies.filter(e=>aliveTarget(e) && Math.hypot(e.x-a.x,e.y-a.y)<=a.radius)
+      .sort((l,r)=>r.walkDist-l.walkDist);
+    const hits=[];
+    let spark=null, steam=false;
+    for(const e of targets){
+      const cold=e.slowUntil>state.clock || e.frozenUntil>state.clock;
+      const finisher=a.kind==="blade" && e.hp<e.maxHp*.4;
+      const mult=finisher?2:cold && a.kind==="burn"?1.6:cold && element==="thunder"?1.4:1;
+      const dealt=applyDamage(e,power*mult*elementMultiplier(element,e.element),
+        {source:"skill",element,bypassShield:a.kind==="blade"});
+      if(!dealt)continue;
+      hits.push(e);
+      if(cold && element==="thunder")spark=e;
+      if(cold && a.kind==="burn")steam=true;
+      if(["freeze","stun","staff"].includes(a.kind))
+        e.frozenUntil=Math.max(e.frozenUntil||0,state.clock+(a.kind==="freeze"?2.8:1.25));
+      if(a.kind==="mark")markVulnerable(e,1.30,5);
+      if(a.kind==="burn")applyPoison(e,{dps:power*.10,duration:3,maxStacks:1});
+      if(e.hp<=0){killEnemy(e);grantXp(h,e);}
+    }
+    if(!hits.length){window.TDHud?.tip("沒打中，還能再放一次");return;}
+    if(a.kind==="heal"){
+      const g=state.goddess;g.hp=Math.min(g.maxHp,g.hp+Math.min(24,hits.length*6));
+    }
+    if(a.kind==="volley" && aliveTarget(hits[0])){
+      applyDamage(hits[0],power*.6,{source:"skill",element});
+      if(hits[0].hp<=0){killEnemy(hits[0]);grantXp(h,hits[0]);}
+    }
+    const arcs=spark?chainLightning(spark,power*.75,new Set([spark]),h):0;
+    h.skillReady=state.clock+18*Math.pow(.9,Math.min(8,state.boons.echo||0));
+    state.skillCasts++;
+    const fx=element==="ice"?"freeze":element==="thunder"?"thunder":a.kind==="mark"?"sealarray":"judgment";
+    stageEvent("skill",{id:fx,x:a.x,y:a.y,targets:hits});
+    window.TDHud?.tip(a.title+(spark?" · 冰雷連鎖 "+(arcs+1)+" 隻":steam?" · 冰火爆裂":" · 命中 "+hits.length+" 隻"));
+  }
   function updateHero(h, dt) {
     const def = HEROES[h.id];
     h.moving = false;
     h.cd = Math.max(0, (h.cd || 0) - dt);
+    if(h.stagger) {
+      h.stagger.elapsed+=dt;
+      if(h.stagger.elapsed>=h.stagger.duration)h.stagger=null;
+      return;
+    }
+    if(h.command) {
+      const a=h.command; a.t+=dt;
+      if(!a.hit && a.t>=a.hitAt){a.hit=true;resolveCommand(h,a);}
+      if(a.t>=a.hitAt+.48)h.command=null;
+      return;
+    }
     if (updateHeroAttack(h, dt)) return;
     // 待命/駐守點：有 guardPoint 用駐守點，否則女神身邊
     const homeX = h.guardPoint ? h.guardPoint.x : state.goddess.x - 50;
@@ -1518,6 +1633,21 @@
 
   // ===== 塔瞄準與射擊 =====
   function towerStat(tw, key) {
+    let v = baseTowerStat(tw,key);
+    if (tw.route && window.TDTactics) v = window.TDTactics.stat(tw,key,v);
+    if (key==="damage" || key==="poisonDps") v *= 1+.12*(state.boons.forge||0);
+    if (key==="fireRate" && v) {
+      let boost=0;
+      for(const ally of state.towers) {
+        if(ally.type!=="support" || ally.route!=="split" || towerDisabled(ally))continue;
+        if(Math.hypot(ally.x-tw.x,ally.y-tw.y)<=towerStat(ally,"range"))
+          boost=Math.max(boost,ally.level>=6 ? .20 : .12);
+      }
+      v*=1+boost;
+    }
+    return v;
+  }
+  function baseTowerStat(tw, key) {
     const base = TOWERS[tw.type][key];
     const rank = state.growth?.towers?.[tw.type] || 0;
     const ranged = TOWERS[tw.type].support || state.growth?.branches?.[tw.type] === "B";
@@ -1535,7 +1665,7 @@
   function supportBuffFor(tw, excludeSupport) {
     let best = 0;
     for (const support of state.towers) {
-      if (support === tw || support === excludeSupport || !TOWERS[support.type].support) continue;
+      if (support === tw || support === excludeSupport || !TOWERS[support.type].support || towerDisabled(support)) continue;
       const range = towerStat(support, "range");
       if (Math.hypot(support.x - tw.x, support.y - tw.y) <= range) best = Math.max(best, towerStat(support, "buff"));
     }
@@ -1547,7 +1677,7 @@
   function towerDpsEstimate(tw) {
     const def = TOWERS[tw.type];
     if (!def || def.support) return 0;
-    let dps = towerStat(tw, "damage") * (def.fireRate || 0);
+    let dps = towerStat(tw, "damage") * (towerStat(tw,"fireRate") || 0);
     if (towerStat(tw, "splash")) dps *= 2.2;
     const pierce = towerStat(tw, "pierce");
     if (pierce) dps *= (1 + (pierce - 1) * 0.6);
@@ -1575,7 +1705,7 @@
     for (const e of state.enemies) {
       if (e._dead || e._leaked || e.hp <= 0 || e.hiddenUntil > state.clock) continue;
       const d = (e.x - tw.x) ** 2 + (e.y - tw.y) ** 2;
-      if (d <= range * range && d >= minRange * minRange) {
+      if (d <= range * range && d >= minRange * minRange && (!e.terrainSight || d <= e.terrainSight ** 2)) {
         const target = state.path[e.wp];
         const prev = state.path[Math.max(0, e.wp - 1)];
         const segLen = state.pathSegmentLengths[e.wp] || (target && prev ? Math.max(1, Math.hypot(target.x - prev.x, target.y - prev.y)) : 1);
@@ -1619,6 +1749,8 @@
     state.bullets.push({
       x: tw.x, y: tw.y, target, speed: def.id === "mortar" ? 250 : 320, color: def.color,
       damage: effectiveTowerDamage(tw), element: def.element,
+      signatureTower: window.TDSignatures?.ready(tw, state.clock) ? tw : null,
+      breaker: tw.route==="power" ? (tw.level>=6 ? 1.55 : 1.36) : 1,
       splash: towerStat(tw, "splash") || 0, slow: def.slow || 0, slowDuration: towerStat(tw, "slowDuration"),
       pierce: towerStat(tw, "pierce") || 0, type: tw.type,
       poison: poisonDps ? { dps: poisonDps, duration: def.poisonDuration, maxStacks: def.poisonMaxStacks } : null,
@@ -1627,31 +1759,18 @@
     stageEvent("fire", { tw, target, bullet: state.bullets[state.bullets.length - 1] });
   }
   function hit(b) {
-    stageEvent("hit", { bullet: b, targets: b.pierce ? [b.target, ...state.enemies.filter(e => e !== b.target && !e._dead && !e._leaked && e.hp > 0 && Math.hypot(e.x - b.target.x, e.y - b.target.y) < 60)].slice(0, b.pierce) : null });
-    if (b.splash) {
-      // Resolve the centre first. Splits appended by killEnemy are new targets for later attacks.
-      const count = state.enemies.length;
-      dealDamage(b.target, b);
-      for (let i = 0; i < count; i++) {
-        const e = state.enemies[i];
-        if (e === b.target || e._dead || e._leaked || e.hp <= 0) continue;
-        if (Math.hypot(e.x - b.target.x, e.y - b.target.y) <= b.splash) dealDamage(e, b);
-      }
-      if (b.type === "cannon") {
-      }
-      if (b.type === "mortar") {
-      }
-    } else if (b.pierce) {
-      // 穿透：主目標一定要吃到傷害，其餘依「距主目標的距離」排序取最近的——
-      // 原本取 filter 後的前 N 個（＝生成順序），被瞄準的敵人可能反而完全沒受傷
-      const near = state.enemies
-        .filter((e) => !e._dead && !e._leaked && e.hp > 0 && Math.hypot(e.x - b.target.x, e.y - b.target.y) < 60)
-        .sort((a, c) => Math.hypot(a.x - b.target.x, a.y - b.target.y) - Math.hypot(c.x - b.target.x, c.y - b.target.y));
-      const hits = [b.target, ...near.filter(e => e !== b.target)];
-      hits.slice(0, b.pierce).forEach((e) => dealDamage(e, b));
-    } else {
-      dealDamage(b.target, b);
+    // 命中當下先定好範圍，視覺和傷害共用同一組敵人，避免波及剛分裂的小怪。
+    const targets = [b.target];
+    if (b.splash || b.pierce) {
+      const distance = e => Math.hypot(e.x - b.target.x, e.y - b.target.y);
+      const near = state.enemies.filter(e => e !== b.target && !e._dead && !e._leaked && e.hp > 0 &&
+        (b.splash ? distance(e) <= b.splash : distance(e) < 60));
+      if (b.splash) targets.push(...near);
+      else targets.push(...near.sort((a, c) => distance(a) - distance(c)).slice(0, b.pierce - 1));
     }
+    stageEvent("hit", { bullet:b, targets:b.pierce ? targets : null });
+    if (b.signatureTower && window.TDSignatures?.impact(state, b, targets, signatureEnv)) return;
+    for (const e of targets) dealDamage(e, b);
   }
   function dealDamage(e, b) {
     if (!e || e._dead || e._leaked) return;
@@ -1659,19 +1778,20 @@
     // D6 塔協同：被減速或冰凍的敵人受傷 +25%（救活寒冰塔 → 成為增傷樞紐）
     const chilled = (e.slowUntil > state.clock) || (e.frozenUntil > state.clock);
     const synergy = chilled ? 1.25 : 1;
-    const dmg = b.damage * mult * synergy;
+    const dmg = b.damage * mult * synergy * (e.boss || e.shield>0 ? (b.breaker||1) : 1);
     const dealt = applyDamage(e, dmg, { source: b._heroOwner ? "hero" : "tower", element: b.element });
-    if (e._dodgedLastHit) return;
+    if (!(dealt > 0)) return 0;
     if (b.poison) applyPoison(e, b.poison);
     if (b.vuln) markVulnerable(e, b.vuln.mult, b.vuln.duration);
     if (b.slow) { e.slowUntil = state.clock + (Number.isFinite(b.slowDuration) ? b.slowDuration : 1.5); e.slowFactor = 1 - b.slow; }
     if (e.hp <= 0) { killEnemy(e); if (b._heroOwner && state.heroes.includes(b._heroOwner)) grantXp(b._heroOwner, e); }
+    return dealt;
   }
 
   // ===== 主動技能 =====
   function castSkill(skillId, x, y) {
     const sk = SKILLS[skillId];
-    if (!sk || state.skillCooldowns[skillId] > 0 || isSkillLocked()) return false;
+    if (!sk || state.paused || state.gift || state.over || state.awaitingRevive || state.saveBlocked || state.skillCooldowns[skillId] > 0 || isSkillLocked()) return false;
     const impactX = Number.isFinite(x) ? x : W / 2;
     const impactY = Number.isFinite(y) ? y : H / 2;
     const targets = state.enemies.filter((e) => !e._dead && !e._leaked && Math.hypot(e.x - impactX, e.y - impactY) <= sk.radius);
@@ -1680,25 +1800,34 @@
       notifyUI();
       return false;
     }
-    state.skillCooldowns[skillId] = skillStat(skillId, "cooldown");
-    state.skillCasts = (state.skillCasts || 0) + 1;
-    let appliedHits = 0;
+    const appliedHits=[];
+    let chain=null;
     for (const e of targets) {
       const mult = elementMultiplier(sk.element, e.element);
-      const dealt = applyDamage(e, sk.damage * mult, { source: "skill", element: sk.element });
-      if (e._reflectedLastHit) continue;
+      const arc=skillId==="thunder" && (e.frozenUntil>state.clock || e.slowUntil>state.clock);
+      const dealt = applyDamage(e, sk.damage * mult * (arc?1.35:1), { source: "skill", element: sk.element });
+      if(arc && dealt>0 && !chain)chain=e;
+      if (!dealt) continue;
       if (sk.freezeDur || sk.rootDur) {
         const duration = sk.rootDur || skillStat(skillId, "freezeDur");
         e.frozenUntil = Math.max(e.frozenUntil || 0, state.clock + duration);
       }
       if (sk.vuln) markVulnerable(e, sk.vuln.mult, sk.vuln.duration);
-      if (appliedHits < 5) {
-      }
-      appliedHits++;
+      appliedHits.push(e);
       if (e.hp <= 0) killEnemy(e);
     }
-    stageEvent("skill", { id: skillId, x: impactX, y: impactY, targets });
-    log(`${sk.name}放出去了，打到 ${targets.length} 隻！`);
+    if(!appliedHits.length){
+      window.TDHud?.tip("這招被擋下了，不扣冷卻");
+      return false;
+    }
+    state.skillCooldowns[skillId] = skillStat(skillId, "cooldown");
+    state.skillCasts++;
+    if(chain) {
+      const n=chainLightning(chain,sk.damage*.55,new Set([chain]));
+      window.TDHud?.tip("冰雷連鎖 · "+(n+1)+" 隻");
+    }
+    stageEvent("skill", { id: skillId, x: impactX, y: impactY, targets:appliedHits });
+    log(`${sk.name}放出去了，打到 ${appliedHits.length} 隻！`);
     notifyUI();
     return true;
   }
@@ -1763,17 +1892,26 @@
       level: 1, cd: 0, order: state.towerSeq++, targetMode: "auto",
     });
     state.towersBuilt = (state.towersBuilt || 0) + 1;
+    // A guest demonstrates commands in the opening fight only. Never writes
+    // to the roster, draws, or permanent bond XP.
+    if(state.waitFirstTower && state.stageId===1 && !state.heroes.length && window.TDTactics && deployHero("wukong")){
+      state.heroes[0].guest=true;
+    }
     state.waitFirstTower = false;
     stageEvent("build", { tw: state.towers[state.towers.length - 1] });
     log(`建造 ${def.name}！`);
     notifyUI();
     return true;
   }
-  function upgradeTower(tw) {
+  function upgradeTower(tw, route) {
+    const tactics=window.TDTactics;
+    if (!state.towers.includes(tw) || state.over || state.gift || state.saveBlocked || state.awaitingRevive) return false;
+    if (route && (!tactics?.routes.includes(route) || (tw.route && route!==tw.route))) return false;
     if (tw.level >= UPGRADE.maxLevel) { log("這座已經滿級了。", "bad"); return; }
     const cost = upgradeCost(tw);
     if (state.gold < cost) { log("金幣不夠升級，再等一下。", "bad"); return; }
     state.gold -= cost;
+    if(tactics && !tw.route) tw.route=route || tactics.defaultRoute(tw.type);
     tw.level++;
     state.towerUpgrades = (state.towerUpgrades || 0) + 1;
     stageEvent("upgrade", { tw });
@@ -1838,7 +1976,7 @@
         soulEarned: state.runSoulEarned || 0,
         leaks: state.runLeaks,
         towers: state.towers.map((tw) => ({ type: tw.type, level: tw.level, cx: tw.cx, cy: tw.cy, x: tw.x, y: tw.y })),
-        heroGrowth: state.heroes.map((h) => ({
+        heroGrowth: state.heroes.filter(h=>!h.guest).map((h) => ({
           id: h.id,
           level: h.level,
           startLevel: h.startLevel || 1,
@@ -1908,8 +2046,8 @@
   window.TD = {
     state: () => state,
     newGame: (options) => { newGame(options); state.clock = 0; render(); },
-    startWave, beginFirstWave,
-    castSkill, finishRevive,
+    startWave, beginFirstWave, bossLook,
+    castSkill, castHero, finishRevive,
     resumeSavedWave() {
       if (!state.saveBlocked) return;
       state.saveBlocked = false;
@@ -1931,7 +2069,16 @@
     TOWER_PRIORITIES, getTowerPriority, setTowerPriority,
     inspectTower, selectGoddess,
     selectTower: (type) => select({ selectedTowerType: TOWERS[type] ? type : null }),
-    upgradeSelected: () => { if (state.selectedTower) upgradeTower(state.selectedTower); },
+    upgradeSelected(route) {
+      const t=state.selectedTower, level=t?.level;
+      if(!t)return false;
+      upgradeTower(t,route);
+      return t.level!==level;
+    },
+    chooseGift(key,wave) {
+      if(!window.TDTactics?.take(state,key,wave))return false;
+      playSfx("holy"); notifyUI(true); return true;
+    },
     sellSelected: () => { if (state.selectedTower) sellTower(state.selectedTower); },
     upgradeGoddess, goddessUpgradeCost,
     upgradeCost, towerStat, getTowerBuff: supportBuffFor, effectiveTowerDamage, supportDpsGain,
@@ -1967,7 +2114,7 @@
         terrainNavigationEnabled: !state.debugIgnoreTerrain }),
       spawnEnemy: (type, overrides) => {
         const e = createEnemy({ type, hpScale: 1 }, overrides);
-        if (bossMoves && e.boss) bossMoves.dress(e, state.mapId, state.stageId);
+        if (bossMoves && e.boss) bossMoves.dress(e, state.mapId, state.stageId, bossLook());
         state.enemies.push(e);
         return e;
       },

@@ -1,8 +1,20 @@
 <!doctype html>
-<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Endless Tower Defense ｜ 無盡塔防 · MARS_TW</title>
-<style>body{font:17px/1.8 system-ui;margin:0;color:#eef6f6;background:#0d2130}main{max-width:660px;padding:8vh 7%;margin:auto}small,a{color:#79e5cd}h1{font-size:clamp(34px,7vw,62px);line-height:1.12;margin:.4em 0}h2{margin-top:2em;border-top:1px solid #385663;padding-top:1em}p{color:#cbdcde}a{display:inline-block;padding:10px 16px 10px 0}</style>
-<main><small>MARS_TW　/　ANDROID</small><h1>Endless Tower Defense</h1><strong>無盡塔防</strong><p>部署防禦塔，選擇升級，守住每一波攻勢。</p>
-<h2>Google Play Games</h2><p>單人遊戲可離線遊玩。登入 Play Games 後，可查看成就和排行榜，或自行選擇備份與還原進度。</p>
-<p lang="en">Endless Tower Defense is a single-player Android game. You can play offline. Google Play Games uses your player profile for achievements and the Best wave leaderboard. Optional cloud backups use the game’s private app data storage on Google Drive. The game does not request access to your other Drive files.</p>
-<a href="android-privacy.html">隱私權政策 · Privacy Policy</a><a href="mailto:a820628a@gmail.com">聯絡客服 · Support</a></main></html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>無盡塔防｜Endless Tower Defense</title><meta name="description" content="怪物過橋會慢下來。這一箭，你要留在橋頭，還是留到彎道？ 點一下先看弓箭塔的射程和價錢。等你按下確認，才會花掉守城的第一筆金幣。">
+<link rel="stylesheet" href="mobile-release.css"></head>
+<body class="tower"><main>
+<nav><b>MARS TW</b><a href="https://github.com/mars-tw/strategy-anthology/tree/main/apps/tower-defense">開源專案 ↗</a></nav>
+<header><img class="cover" src="cover.png" alt="無盡塔防遊戲封面"><div class="lead">
+<small>Endless Tower Defense　/　1.1.0</small>
+<h1>無盡塔防</h1><p class="hook">怪物過橋會慢下來。這一箭，你要留在橋頭，還是留到彎道？</p><p>點一下先看弓箭塔的射程和價錢。等你按下確認，才會花掉守城的第一筆金幣。</p>
+<div class="actions"><a id="apk" href="https://github.com/mars-tw/strategy-anthology/releases/download/tower-defense-v1.1.0-open.12/EndlessTower-1.1.0-open.apk">下載 Android APK ↓</a><span>iPhone、iPad 版審查中</span></div>
+</div></header>
+<p class="versions">開源 APK 和商店版、試玩版分開安裝，進度不會自動共用。請先備份，保留原本的 App。</p><section id="save" hidden><h2>把進度帶到 App</h2><p id="note" role="status">找到舊進度，先存一份再換裝置。</p><button type="button" id="copy">複製存檔碼</button><textarea id="code" rows="3" readonly aria-label="存檔碼" hidden></textarea><p id="help" hidden>在 App 開啟「設定 → 備份進度」，貼上存檔碼後按「讀取」。</p></section><script src="transfer.js" defer></script>
+<section class="gallery" aria-label="手機遊戲畫面"><figure><a href="paths.png"><img loading="lazy" src="paths.png" alt="選一條改建路線"></a><figcaption>選一條改建路線</figcaption></figure><figure><a href="upgrade.png"><img loading="lazy" src="upgrade.png" alt="解鎖六級戰技"></a><figcaption>解鎖六級戰技</figcaption></figure><figure><a href="heroes.png"><img loading="lazy" src="heroes.png" alt="讓悟空出戰"></a><figcaption>讓悟空出戰</figcaption></figure><figure><a href="attack.png"><img loading="lazy" src="attack.png" alt="預覽英雄出招"></a><figcaption>預覽英雄出招</figcaption></figure></section>
+<section class="tips"><div><h3>先看地形，再蓋塔</h3><p>橋上能讓怪物慢下來，港口漲潮還會把牠們推回去。十張地圖各有守法。</p></div><div><h3>十座塔，三條改建路線</h3><p>二級選路線，六級解鎖戰技。要讓箭飛得更遠，或多射幾個目標？</p></div><div><h3>讓冰與雷接上</h3><p>先派英雄凍住敵人，趁牠們擠在一起放雷。手動指定技能落點，能改變一整波的走向。</p></div><div><h3>試試一直守</h3><p>每守過十波，就從三個祝福選一個。這局用祝福，下局還能拿強化石培養英雄。</p></div></section>
+<section><h2>換手機前，先保留進度</h2><p>在原本的 App 開啟「設定 → 備份進度」，複製存檔碼。到新 App 貼上後按「讀取」。如果這台裝置還留有同站的舊進度，頁面會出現「把進度帶到 App」。</p></section>
+<section><h2>語言與連線</h2><p>支援繁體中文、簡體中文、英文、日文和韓文。第一次跟隨裝置，也可在「設定」切換。</p><p>這份 APK 使用 Google 測試廣告，沒有內購。可以離線守城，測試廣告需要連線。Play Games 連線預設關閉。開發者可另行設定登入、成就、排行榜與玩家確認的備份及還原。本版保留音效與環境音，未附背景音樂。</p>
+<p lang="en">Endless Tower Defense is a single-player game. Google Play Games is optional. The downloadable open-source APK does not sign in or send scores. Keep your original app and back up your progress before transferring.</p></section>
+<footer><a href="android-privacy.html">Android 隱私權政策 · Privacy Policy</a><a href="https://mars-tw.github.io/tower-defense-skill/privacy.html">遊戲隱私權政策</a><a href="https://mars-tw.github.io/tower-defense-skill/support.html">遊戲支援</a><a href="mailto:a820628a@gmail.com">聯絡客服 · Support</a></footer>
+</main></body></html>

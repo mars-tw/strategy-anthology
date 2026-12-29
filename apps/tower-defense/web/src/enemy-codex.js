@@ -86,8 +86,8 @@
     </div>`;
     const $=s=>dialog.querySelector(s);
     const panel=$(".ec-roster"), notice=$(".ec-notice"), portrait=$(".ec-portrait"), stage=$(".ec-stage"), play=$("[data-play]");
-    const screen=$("canvas");
-    let stopShow=null, id, playing=false, sequence=0;
+    const screen=$("canvas"), caption=$(".ec-caption span");
+    let stopShow=null, id, playing=false, sequence=0, summary="";
     function say(text) {notice.textContent=text;notice.hidden=!text;}
     function rest() {
       ++sequence;
@@ -95,6 +95,7 @@
       playing=false;
       stage.dataset.mode="portrait";
       screen.hidden=true;portrait.hidden=false;
+      caption.textContent=summary;
       play.textContent="看牠動一動";play.setAttribute("aria-pressed","false");
     }
     async function perform() {
@@ -104,7 +105,14 @@
       playing=true;stage.dataset.mode="live";portrait.hidden=true;screen.hidden=false;screen.classList.add("fine");
       play.textContent="回到畫像";play.setAttribute("aria-pressed","true");
       try {
-        const stop=await win.TDStageShow.monster(screen,id,a=>{screen.dataset.act=a;},()=>{
+        const {def,skill}=entries[id];
+        const cue={walk:"靠近女神",idle:"伺機而動",cast:skill,hit:"挨了一擊",down:"倒下了"};
+        const stop=await win.TDStageShow.monster(screen,id,a=>{
+          if(ticket!==sequence)return;
+          screen.dataset.act=a;
+          caption.textContent=cue[a] || summary;
+          screen.setAttribute("aria-label",def.name+" · "+caption.textContent);
+        },()=>{
           if(ticket===sequence){stopShow=null;rest();}
         });
         if(!dialog.open || ticket!==sequence)stop();else stopShow=stop;
@@ -123,7 +131,8 @@
       screen.setAttribute("aria-label",def.name+"正在動");
       $(".ec-count").textContent=(ids.indexOf(id)+1)+" / "+ids.length;
       $(".ec-caption b").textContent=(def.boss?"首領 · ":"")+def.name;
-      $(".ec-caption span").textContent=elements[def.element]+" · 生命 "+def.hp+(def.shield?" · 護盾 "+def.shield:"")+" · "+pace(def);
+      summary=elements[def.element]+" · 生命 "+def.hp+(def.shield?" · 護盾 "+def.shield:"")+" · "+pace(def);
+      caption.textContent=summary;
       $(".ec-story").textContent=tale.story;
       const strong=text=>{const b=document.createElement("b");b.textContent=text;return b;};
       $("[data-move]").replaceChildren(strong(skill),tale.move);

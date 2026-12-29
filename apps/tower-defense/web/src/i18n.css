@@ -1,0 +1,26 @@
+[data-play-language]{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:4px 0;font:inherit}
+[data-play-language] select{min-width:132px;max-width:68%;height:44px;padding:0 8px;font:inherit;font-size:15px;color:inherit;background:transparent;border:1px solid currentColor;border-radius:8px}
+[data-play-language] option{background:#fff;color:#142035}
+html:is(:lang(en),:lang(ja),:lang(ko)) button{word-break:normal;overflow-wrap:anywhere;letter-spacing:normal}
+html:lang(ko) :is(button,p,small){word-break:keep-all}
+html:lang(en) #sHud .card .nm{font-size:max(11px,calc(11.5*var(--u)));text-shadow:0 1px 4px #070514}
+html:lang(en) #sHud .sk span{font-size:max(10px,calc(12*var(--u)))}
+html:not(:lang(zh)) #sHud .s-guide{font-size:max(13px,calc(13.5*var(--u)));max-width:calc(100vw - 24px);line-height:1.23}
+html:not(:lang(zh)) #sHud .s-ok button{font-size:max(13px,calc(14*var(--u)))}
+html:not(:lang(zh)) #sHud .s-paused button{white-space:normal;line-height:1.15}
+html:lang(en) #sHud .s-wave .n{font-size:max(13px,calc(14*var(--u)))}
+html:not(:lang(zh)) #mhRoot .mh-nav button{font-size:13px;line-height:1.15}
+html:not(:lang(zh)) #mhRoot .mh-book{white-space:normal}
+html:not(:lang(zh)) #mhRoot #mhPlay b{font-size:19px}
+
+html:not(:lang(zh)) #sHud .s-paused section{display:grid;width:min(92vw,365px);grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+html:not(:lang(zh)) #sHud .s-paused section button{min-width:0;width:100%;padding-inline:6px;max-width:100%}
+html:not(:lang(zh)) #sHud .s-paused>p{max-width:min(93vw,400px);white-space:normal;line-height:1.35}
+html:lang(en) #mhHeroes .hh-roster .hh-name{font-size:10px;letter-spacing:-.15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html:lang(en) #mhHeroes .hh-bottom button.hh-summon strong{font-size:clamp(13px,3.6vw,16px);line-height:1.1;white-space:normal}
+html:lang(en) #mhHeroes .hh-bottom button.hh-summon{padding-inline:6px;gap:3px}
+/* Localized captions on generated controls */
+html:lang(en) #tutorial .tutorial-card::before{content:"Endless Tower Defense"!important}
+html:lang(ja) #tutorial .tutorial-card::before{content:"無限タワーディフェンス"!important}
+html:lang(ko) #tutorial .tutorial-card::before{content:"무한 타워 디펜스"!important}
+html:lang(zh-Hans) #tutorial .tutorial-card::before{content:"无尽塔防"!important}

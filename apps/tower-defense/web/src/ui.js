@@ -24,7 +24,7 @@
   function enemyLook(id) {
     if (!ENEMIES[id]?.boss) return id;
     const s=TD.state();
-    return window.TDBossMoves.idFor(s.mapId,s.stageId);
+    return TD.bossLook(s.wave+1);
   }
   const enemyName = id => window.TDBossMoves.BOSSES[enemyLook(id)]?.name || ENEMIES[id].name;
   const enemyIcon = id => `<img class="ico ico-beast" src="${window.TDStageShow.portrait(enemyLook(id))}" alt="" draggable="false">`;
@@ -203,8 +203,8 @@
     },
     {
       title: "升級和拆掉",
-      body: "點蓋好的塔，可以升級、拆掉，或決定先打誰。升到 4 級和 7 級會換樣子。聖光塔和引魂燈塔自己不打人，等主力站穩了再蓋。",
-      tip: "點左上角的女神也能升級，生命會變多，還會一次補滿。",
+      body: "點塔看射程，路上亮起來的地方都打得到。升到 2 級選一條改建路線，6 級再換新造型。聖光塔和引魂燈塔只負責支援。",
+      tip: "來不及排塔？按右上角的暫停，選「暫停佈陣」。",
     },
     {
       title: "放技能",
@@ -213,13 +213,13 @@
     },
     {
       title: "英雄",
-      body: "兩波中間點左邊的「＋」叫英雄上場。他會自己找怪打；想叫他守哪裡，先點他，再點地上。",
-      tip: "魂晶可以抽英雄。這局輸了，魂晶和英雄都還在，不會白打。",
+      body: "兩波之間點左邊的「＋」派英雄上場。點頭像選「駐守」或「放絕招」，想挑位置就選「瞄準」。",
+      tip: "先用冰封定住怪群，再讓悟空揮棒，雷光就會跳到附近的敵人身上。",
     },
     {
       title: "每一局都不太一樣",
-      body: "有的局起濃霧，塔打不遠；有的局會豐收，錢比較多。開場的字會告訴你這次是哪一種。",
-      tip: "碰到濃霧，塔靠路邊蓋。碰到餘震，主力分開放。",
+      body: "每張地圖都有機關。港口漲潮會把怪推回去，峽谷的石橋可以打斷。暫停就能看這張圖的守法。",
+      tip: "首領蓄力時，可以用冰封或封魔陣打斷。錯過了，就照戰場上的提示驅散妖氣。",
     },
   ];
 
@@ -493,12 +493,34 @@
   function gachaCostNow(meta) {
     return (TD.config.GACHA.firstFree && (meta.gachaCount || 0) === 0) ? 0 : TD.config.GACHA.cost;
   }
+  function confirmSummon(options,balance,cost) {
+    let box=$("summonPrice");
+    if (box?.open)return false;
+    box=document.createElement("dialog");
+    box.id="summonPrice";
+    box.setAttribute("aria-labelledby","priceTitle");
+    box.innerHTML='<h2 id="priceTitle">召喚一位英雄？</h2><p>手上有 '+balance+' 魂晶，這次用掉 '+cost+' 顆。</p><div><button autofocus>先不要</button><button disabled>用 '+cost+' 魂晶召喚</button></div>';
+    document.body.append(box);
+    const [cancel,yes]=box.querySelectorAll("button");
+    box.onclose=()=>box.remove();
+    cancel.onclick=()=>box.close();
+    yes.onclick=()=>{
+      if(!box.open || yes.disabled)return;
+      yes.disabled=true;
+      box.close();
+      doGacha({...options,confirmedCost:cost});
+    };
+    box.showModal();
+    requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{yes.disabled=false;},550)));
+    return true;
+  }
   function doGacha(options) {
     options = options || {};
     if ($("gachaOverlay").classList.contains("show") || $("progressOverlay").classList.contains("show")) return false;
     const meta = loadMeta();
     const cost = gachaCostNow(meta);
     if (meta.soulCrystal < cost) { pushLog(`魂晶不夠，要 ${cost} 顆，守完一波就會有`, "bad"); return false; }
+    if(cost>0 && options.confirmedCost!==cost)return confirmSummon(options,meta.soulCrystal,cost);
     meta.soulCrystal -= cost;
     const roll = TD.rollHeroWithPityPreferNew
       ? TD.rollHeroWithPityPreferNew(meta.gachaPity || 0, commonHeroes())
@@ -551,7 +573,15 @@
         // 揭示英雄
         ov.style.setProperty("--rev-color", r.color);
         ov.style.setProperty("--rev-glow", r.glow);
-        $("revealHero").innerHTML = heroAvatar(hero);
+        const model = window.TDStageArt?.stand(hero.id);
+        if (model) {
+          const art = new Image();
+          art.alt = hero.name;
+          art.draggable = false;
+          art.className = "summon-stand";
+          art.src = model;
+          $("revealHero").replaceChildren(art);
+        } else $("revealHero").innerHTML = heroAvatar(hero);
         $("revealName").textContent = hero.name + (isNew ? " 新英雄" : refund ? ` 重複了，退 ${refund} 魂晶` : "");
         // R75：抽卡回饋——稱號＋台詞（HERO_LEGENDS/DEPLOY_QUOTES 純資料，缺料時安靜退回原樣）。
         const revealLore = LORE.gachaRevealFor ? LORE.gachaRevealFor(hero.id) : { epithet: "", quote: "" };
@@ -1057,7 +1087,7 @@
       towerUpgrades: st.towerUpgrades || 0,
       skillCasts: st.skillCasts || 0,
       bossKills: st.bossKills || 0,
-      deployedHeroCount: (st.heroes || []).length,
+      deployedHeroCount: (st.heroes || []).filter(h=>!h.guest).length,
       ownedHeroCount: commonHeroes().length,
       totalHeroCount: Object.keys(TD.config.HEROES).length,
       gachaCount: meta.gachaCount || 0,
@@ -1125,9 +1155,9 @@
     const claimedCount = missions.filter((m) => claimed[m.id] === true).length;
     const totalReward = missions.reduce((sum, m) => sum + (m.reward || 0), 0);
     const nextCost = TD.config.GACHA.cost;
-    const progress = Math.min(nextCost, meta.soulCrystal || 0);
+    const balance = meta.soulCrystal || 0;
     const pathText = meta.gachaCount > 0 && commonHeroes().length < 2
-      ? `第二位英雄要 ${nextCost} 魂晶，現在有 ${progress}；剩下的任務還能拿 ${remainingMissionReward(meta)}`
+      ? `第二抽要 ${nextCost} 魂晶，手上有 ${balance}。任務還能拿 ${remainingMissionReward(meta)} 魂晶。`
       : `做完 ${claimedCount} 個，還有 ${missions.length - claimedCount} 個；全部做完能拿 ${totalReward} 魂晶`;
     box.innerHTML = `
       <div class="mission-title">${icon("task")}新手任務</div>
@@ -1426,8 +1456,8 @@
     setLabel(draw, `${icon("summon")}<span>${gcost === 0 ? "抽英雄（第一抽免費）" : `抽英雄（${gcost} 魂晶）`}</span>`);
     draw.disabled = meta.soulCrystal < gcost;
     const pity = TD.config.GACHA.pityLegendary, shown = Math.max(0, Math.min(meta.gachaPity || 0, pity));
-    const second = meta.gachaCount > 0 && commonHeroes().length < 2 ? `｜離第二位英雄還差 ${Math.max(0, TD.config.GACHA.cost - meta.soulCrystal)} 魂晶` : "";
-    $("gachaMeta").textContent = `有 ${meta.soulCrystal} 魂晶｜最多再 ${Math.max(1, pity - shown)} 抽必出傳說｜英雄 ${commonHeroes().length}/${Object.keys(TD.config.HEROES).length}${second}`;
+    const second = meta.gachaCount > 0 && commonHeroes().length < 2 ? (meta.soulCrystal >= TD.config.GACHA.cost ? "｜已存夠第二抽" : `｜第二抽還差 ${TD.config.GACHA.cost - meta.soulCrystal} 魂晶`) : "";
+    $("gachaMeta").textContent = `有 ${meta.soulCrystal} 魂晶｜最多再 ${Math.max(1, pity - shown)} 抽必出傳說｜一般英雄 ${commonHeroes().length}/${Object.keys(TD.config.HEROES).length}${second}`;
     renderBeginnerMissions(meta);
     showCodexOracle(meta);
     refreshCodexBadge(meta);
@@ -1663,8 +1693,7 @@
   }
 
   function renderPwaSettings() {
-    const label = $("versionNumber");
-    if (label) label.textContent = "版本 1.0.3";
+    const el=$("versionNumber"); if (el) el.textContent="版本 1.1.0";
   }
 
   function renderPerformanceSettings() {
@@ -1689,11 +1718,10 @@
     if (reduced) reduced.checked = !!status.reducedEffects;
     if (mute) mute.checked = !!status.audioMuted;
     if (volume) volume.value = String(Math.round((status.audioVolume == null ? 0.8 : status.audioVolume) * 100));
-    if ($("musicVolumeRange")) $("musicVolumeRange").value = String(Math.round((status.musicVolume ?? .7) * 100));
     const box = $("juiceStatus");
     if (box) {
       const volumeText = Math.round((status.audioVolume == null ? 0.8 : status.audioVolume) * 100);
-      box.textContent = `${status.audioMuted ? "現在是靜音" : `音樂 ${Math.round((status.musicVolume ?? .7) * 100)}%，音效 ${volumeText}%`}${status.reducedEffects ? "，閃光和震動已經調少" : ""}`;
+      box.textContent = `${status.audioMuted ? "現在是靜音" : `音效 ${volumeText}%`}${status.reducedEffects ? "，閃光和震動已經調少" : ""}`;
     }
   }
 
@@ -1956,7 +1984,7 @@
     if (metaLine) {
       // 高波數或高難度 → 強化「分享攻略」鉤子
       const isHard = diff.id !== "normal";
-      const playUrl = "https://mars-tw.github.io/tower-defense-skill/"; // 分享遊戲介紹和下載方式
+      const playUrl = "https://mars-tw.github.io/tower-defense-skill/"; // 朋友點開就能玩
       const shareText = isExpedition ? `我在「無盡塔防」${diff.label}難度${run.victory ? "完成" : "挑戰"}「${mission?mission.title:"遠征"}」！第 ${wave}/${run.finalWave || 12} 波，得分 ${score}` : `我在「無盡塔防」${diff.label}難度撐到第 ${wave} 波，得分 ${score}，換你來守看看`;
       const rankLine = isExpedition
         ? `<div class="rank-line">${run.victory ? "最後一波守住了" : "還沒打到最後一波"}${expeditionRecord ? ` · 這張地圖打完 ${expeditionRecord.completions} 次` : ""}</div><div class="meta-sub">遠征紀錄和無盡排行榜分開算。</div>`
@@ -2011,7 +2039,7 @@
     const deathCta = $("deathCtaBtn");
     if (deathCta) {
       if (ctaAffordable) {
-        deathCta.textContent = ctaCost === 0 ? "立即抽英雄（免費）" : "立即抽英雄";
+        deathCta.textContent = ctaCost === 0 ? "立即抽英雄（免費）" : `抽英雄（${ctaCost} 魂晶）`;
         deathCta.onclick = () => {
           deathCta.blur();
           doGacha({
@@ -2025,7 +2053,7 @@
       }
     }
     $("overlay").classList.add("show");
-    $("overlay").scrollTop = 0; // 每次開啟結算都從頂部開始，前次捲動位置不殘留
+    $("overlay").scrollTop = 0; // 結算頁每次都從頂部開始。
     focusSoon($("deathCtaBtn"));
     journey?.results(run, meta);
   }
@@ -2139,7 +2167,6 @@
       renderJuiceSettings();
     };
   }
-  if ($("musicVolumeRange")) $("musicVolumeRange").oninput = (ev) => { TD.setMusicVolume(Number(ev.target.value) / 100); renderJuiceSettings(); };
   if ($("audioVolumeRange")) {
     $("audioVolumeRange").oninput = (ev) => {
       if (TD.setAudioVolume) TD.setAudioVolume(Number(ev.target.value) / 100);
@@ -2205,6 +2232,9 @@
       return;
     }
     if (isBlockingOverlayOpen()) {
+      // Respect keyboard activation only when the player focused this reward.
+      if (!e.repeat && (e.code === "Enter" || e.code === "Space") &&
+          e.target === document.activeElement && e.target.matches("#overlay.show .journey-earned button.ad-reward")) return;
       if (isShortcutKey(e)) e.preventDefault();
       return;
     }
@@ -2508,7 +2538,7 @@
       const meta=loadMeta(), cost=gachaCostNow(meta);
       const cta=$("deathCtaBtn");
       if (meta.soulCrystal >= cost) {
-        cta.textContent=cost?"立即抽英雄":"立即抽英雄（免費）";
+        cta.textContent=cost?`抽英雄（${cost} 魂晶）`:"立即抽英雄（免費）";
         cta.onclick=()=>doGacha({doneLabel:"帶英雄再開局",onDone:restartRun});
       } else cta.textContent="再守幾波就能抽（差 "+(cost-meta.soulCrystal)+" 顆）";
       const line=$("metaResult").querySelector(".settled-souls");

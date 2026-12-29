@@ -104,7 +104,7 @@
 #journeyPrompt button,.journey-earned button {margin:6px 0 0;width:100%;padding:8px}
 #journeyPrompt #takeRevive,.journey-earned #stopChain {background:#342849;color:#f0e3c9}
 .journey-earned {color:#ffe29f;line-height:1.6}
-#journeyToast {pointer-events:none;position:fixed;top:max(env(safe-area-inset-top),7%);left:50%;transform:translateX(-50%);background:#1c1626f7;box-shadow:0 4px 16px #0006;color:#ffe6a6;padding:10px 16px;max-width:92vw;border:1px solid #b1a36d;border-radius:9px;z-index:1100;text-align:center;font:700 14px/1.4 "Microsoft JhengHei",sans-serif}
+#journeyToast {pointer-events:none;position:fixed;top:max(env(safe-area-inset-top),7%);left:50%;transform:translateX(-50%);width:max-content;text-wrap:balance;background:#1c1626f7;box-shadow:0 4px 16px #0006;color:#ffe6a6;padding:10px 16px;max-width:92vw;border:1px solid #b1a36d;border-radius:9px;z-index:1100;text-align:center;font:700 14px/1.4 "Microsoft JhengHei",sans-serif}
 #overlay.campaign-result {gap:9px;background:linear-gradient(170deg,#1a1327fc,#0e0a14f7);text-align:center}
 #overlay.campaign-result .share-row,#overlay.campaign-result .hook {display:none}
 #overlay.campaign-result h2 {font-size:clamp(20px,5.5vw,30px);line-height:1.32;letter-spacing:1px}

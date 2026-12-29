@@ -4,6 +4,7 @@
   "use strict";
   const doc = win.document, WAIT = 550, NEAR = 30, TAP = "button,a,[role=button],summary,label,select,input,textarea,#chest,.hero-card,canvas";
   const now = () => win.performance.now(); let last = null, blocked = false; const popped = new Map();
+  const rewardTouches = new WeakMap();
   // 畫完兩格才算玩家看得到；分頁在背景時不會畫，用計時器保底
   const painted = f => { let done = false; const go = () => { if (!done) { done = true; f(now()); } }; win.requestAnimationFrame(() => win.requestAnimationFrame(go)); win.setTimeout(go, 1500); };
   // 這是哪一顆：字變了就算另一顆（拆掉→真的拆、升一階→升二階），開關和升塔這種要連按的只看身分
@@ -16,7 +17,16 @@
   function mark(e, sig) { const m = last = { x: e.clientX, y: e.clientY, sig, at: null }; painted(t => { m.at = t; }); }
   win.addEventListener("pointerdown", e => {
     if (!e.isTrusted || !e.target.closest) return; const sig = sign(e.target), near = last && Math.hypot(e.clientX - last.x, e.clientY - last.y) < NEAR;
-    blocked = fresh(e.target) || !!near && sig !== last.sig && (last.at === null || Math.min(e.timeStamp || 1e15, now()) < last.at + WAIT); // 擋掉的這一下不重新計時，手停下來一定會恢復
+    const at = Math.min(e.timeStamp || 1e15, now());
+    blocked = fresh(e.target) || !!near && sig !== last.sig && (last.at === null || at < last.at + WAIT);
+    // 連點戰場時，即使視窗已顯示超過半秒，也要等玩家停手才可選看廣告。
+    // 只看實際按下的時間，不重複計入同一手勢的 pointerup、click 或鍵盤啟動。
+    const reward = e.target.closest("#takeRevive,.journey-earned .ad-reward");
+    if (reward) {
+      const previous = rewardTouches.get(reward);
+      if (previous !== undefined && at - previous < WAIT) blocked = true;
+      rewardTouches.set(reward, at);
+    }
     if (blocked) return stop(e); mark(e, sig);
   }, true);
   for (const k of ["pointerup", "click"]) win.addEventListener(k, e => { if (!e.isTrusted) return; if (blocked && (k !== "click" || e.detail)) return stop(e); if (k === "click" && last && e.detail) { const m = last; m.at = null; painted(t => { m.at = t; }); } }, true);

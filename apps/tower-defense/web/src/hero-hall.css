@@ -62,21 +62,19 @@
 #heroDrill button[aria-pressed=true] {
   border-color:#ffdc83;background:radial-gradient(#c38037,#724122);box-shadow:0 0 0 1px #e79948,0 0 9px #efa44670;
 }
-#heroDrill .drill-keys {display:grid;grid-template-columns:minmax(0,1fr);width:min(100%,320px);justify-self:center}
-#heroDrill button[data-fire] {
-  font-weight:900;letter-spacing:3px;color:#47250b;border:2px solid #ffe1a0;
-  background:linear-gradient(#ffe395,#eda83f);box-shadow:inset 0 -3px #9b502d;
-}
+#heroDrill .drill-keys {display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(100%,420px);justify-self:center}
+#heroDrill .drill-keys button {font-weight:900;letter-spacing:2px}
+#heroDrill .drill-keys button[aria-pressed=true] {background:var(--amber);box-shadow:var(--rim-on);color:#fff3cf}
 #heroDrill button:active {filter:brightness(1.25)}
 @media (orientation:landscape) {
-  #heroDrill .drill-shell {grid-template-columns:minmax(0,1.25fr) minmax(280px,1fr);grid-template-rows:46px minmax(0,1fr)}
+  #heroDrill .drill-shell {grid-template-columns:minmax(0,1.25fr) minmax(280px,1fr);grid-template-rows:50px minmax(0,1fr)}
   #heroDrill header {grid-column:1/-1}
   #heroDrill .drill-panel {gap:7px;padding:7px 12px 9px;border-top:0;border-left:1px solid #967847}
-  #heroDrill .drill-list {grid-auto-rows:clamp(44px,15vh,84px)}
+  #heroDrill .drill-list {height:min(100%,354px);grid-template-rows:repeat(4,minmax(44px,1fr));gap:4px;overflow-y:auto}
 }
 @media (max-height:350px) {
   #heroDrill .drill-panel {gap:4px;padding-block:3px}
-  #heroDrill .drill-list {grid-auto-rows:44px;gap:3px}
+  #heroDrill .drill-list {grid-auto-rows:44px;gap:2px}
 }
 /* Hero collection. Size tracks the panel left by the app's header and dock. */
 #mhHeroes .hh-shell {
@@ -426,4 +424,68 @@ img[src$="/niumowang.webp"] {--portrait-light:brightness(1.15);filter:var(--port
 @container hall (min-width: 780px) and (max-aspect-ratio: 1/1) {
   #mhHeroes .hh-roster {grid-template-columns:repeat(4,minmax(0,1fr))}
   #mhHeroes .hh-tile-art {aspect-ratio:.9}
+}
+
+@media (orientation:portrait) and (min-width:360px) and (max-width:779px){
+  #mhHeroes .hh-roster:not([data-collection=limited]) {
+    grid-auto-rows:minmax(54px,calc((100% - 21px)/4));
+    min-height:0;padding-block:5px
+  }
+  #mhHeroes .hh-roster:not([data-collection=limited]) .hh-tile-art{
+    min-height:0;flex:1;aspect-ratio:auto;max-height:none
+  }
+}
+
+/* The same action reel is available while choosing equipment. */
+.pose-viewer{display:grid;grid-template-rows:minmax(0,1fr) 48px;min-height:0;min-width:0;position:relative;isolation:isolate}
+.pose-screen{position:relative;touch-action:pan-y;min-height:0;overflow:hidden}
+.pose-screen .pose-actor,.pose-screen .pose-stand{position:absolute;inset:0;border:none;box-shadow:none;background:transparent;width:100%;height:100%;max-width:none;max-height:none;min-height:0;image-rendering:auto;object-fit:contain;pointer-events:none}
+.pose-screen .pose-stand[hidden],.pose-viewer [hidden]{display:none!important}
+.pose-screen .pose-actor{filter:drop-shadow(0 4px 3px #100511b0)}
+.pose-bar{display:flex;align-items:center;justify-content:center;gap:3px;color:#ffedbd;padding:2px 0;min-width:0}
+:is(#mhHeroes .hh-shell,.growth-panel) .pose-bar button{display:grid;place-items:center;min-width:44px;min-height:44px;width:44px;height:44px;flex:none;padding:0;box-shadow:none;background:none;border:none;margin:0;touch-action:manipulation}
+.pose-bar img.pose-icon{width:36px;height:36px;object-fit:contain;pointer-events:none}
+:is(#mhHeroes .hh-shell,.growth-panel) .pose-bar .pose-turn{color:#ffdc90;background:#231628eb;border:1px solid #aa8253;border-radius:10px;font-weight:800;font-size:14px;width:48px}
+.pose-bar .pose-label{font-size:15px;min-width:36px;text-align:center}
+#mhHeroes .hh-theater,.growth-panel .growth-equipment-hero{
+  display:grid;grid-template-columns:minmax(186px,62%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0;
+  background:linear-gradient(90deg,#17132825 18%,#1911248f 52%,#150e21f7 73%),linear-gradient(0deg,#0f0a1cf5,transparent 37%,#140e2290),url(../assets/stage/m/mist/card.webp) center/cover;
+  border:1px solid #b48a55;border-radius:14px;overflow:hidden
+}
+#mhHeroes .hh-theater .hh-details{align-items:flex-start;text-align:left;gap:7px;padding:9px 8px 9px 1px;text-shadow:0 1px 3px #120920}
+#mhHeroes .hh-theater .hh-stars{position:static;padding:0;background:none;border:none}
+#mhHeroes .hh-theater .hh-stars img{width:16px;height:16px}
+#mhHeroes .hh-who{margin:0;font:900 clamp(19px,5.7cqw,30px)/1.2 "Noto Serif TC","PMingLiU",serif;color:#fff4d4}
+#mhHeroes .hh-theater .hh-desc,#mhHeroes .hh-how,#mhHeroes .hh-role{font-size:clamp(13px,3.6cqw,16px);margin:0;line-height:1.4}
+#mhHeroes .hh-role{color:#ffd895}
+#mhHeroes .hh-how{color:#b2ebde}
+#mhHeroes .hh-shell .hh-bond{min-height:44px;font-size:14px;padding:0 9px;border:1px solid #bf975b;border-radius:10px;background:linear-gradient(#73422b,#401f24);color:#ffecb5}
+.growth-panel .growth-equipment-hero{height:clamp(212px,34vh,338px);min-height:212px}
+.growth-panel .growth-equipment-hero .growth-detail{align-self:center;padding:8px;min-width:0;max-height:100%;overflow:auto}
+.growth-panel .growth-equipment-hero .growth-select{min-width:0;width:100%;font-size:14px;min-height:44px;padding-inline:4px}
+@container hall (max-width:519px) and (min-height:400px){
+  #mhHeroes .hh-scene{grid-template-rows:44px clamp(168px,42cqh,368px) minmax(0,1fr) 68px}
+  #mhHeroes .hh-roster:not([data-collection=limited]){grid-auto-rows:clamp(62px,10cqh,92px)}
+}
+@container hall (min-height:380px) and (((min-width:520px) and (min-aspect-ratio:11/10)) or (min-width:780px)){
+  #mhHeroes .hh-theater{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+  #mhHeroes .hh-theater .hh-details{display:flex;flex-flow:row wrap;justify-content:center;align-items:center;gap:7px;padding:8px 12px;background:#170d20cc}
+  #mhHeroes .hh-theater .hh-desc{flex-basis:100%;text-align:center}
+}
+@container hall (max-height:535px){
+  #mhHeroes .hh-theater .hh-desc,#mhHeroes .hh-theater .hh-stars{display:none}
+  #mhHeroes .hh-theater .hh-details{gap:3px}
+}
+@container hall (max-height:379px){
+  #mhHeroes .hh-theater{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 44px}
+  #mhHeroes .hh-theater .hh-details{flex-direction:row;justify-content:center;align-items:center;padding:0;gap:9px}
+  #mhHeroes .hh-theater :is(.hh-role,.hh-rarity,.hh-how){display:none}
+  #mhHeroes .hh-who{font-size:16px}
+}
+@media(max-width:365px){.growth-panel .growth-equipment-hero{grid-template-columns:1fr;grid-template-rows:206px auto;height:auto}.growth-panel .growth-equipment-hero .growth-detail{display:grid;grid-template-columns:auto 1fr;align-items:center}.growth-panel .growth-equipment-hero .growth-note:last-child{grid-column:1/-1}}
+
+@container hall (max-height:379px) and (max-width:519px){
+  #mhHeroes .hh-scene{grid-template-rows:44px 124px minmax(0,1fr) 59px}
+  #mhHeroes .hh-theater{grid-template-columns:minmax(186px,62%) 1fr;grid-template-rows:1fr}
+  #mhHeroes .hh-theater .hh-details{flex-direction:column}
 }
