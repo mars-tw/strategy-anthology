@@ -540,7 +540,12 @@
     notifyUI();
     return true;
   }
-  // 第一次玩：怪已經在路上，但走得很慢，等玩家放下第一座塔才恢復正常。
+  // 第一次玩先讓敵人走進畫面，留時間讀價格和換位置。只有成功蓋塔才解除。
+  const FIRST_BUILD_INTRO_SECONDS = 2.5;
+  function waitingForFirstBuild() {
+    return state.waitFirstTower && state.stageId === 1 && state.wave === 1 &&
+      state.towers.length === 0 && state.clock >= FIRST_BUILD_INTRO_SECONDS;
+  }
   function beginFirstWave() {
     if (state.wave || state.towers.length) return false;
     state.waitFirstTower = true;
@@ -894,7 +899,7 @@
     engineMetrics.frames++;
     if (window.TDStage) window.TDStage.tick(wallDt);
     updatePerformanceMonitor(timestamp);
-    if (state.running && liveLoopActive && !state.over && !state.paused && !state.gift) {
+    if (state.running && liveLoopActive && !state.over && !state.paused && !state.gift && !waitingForFirstBuild()) {
       const speed = Math.max(1, Math.min(3, Number(state.speed) || 1)) * (window.TDStage ? window.TDStage.timeScale() : 1) * (state.waitFirstTower ? .22 : 1);
       frameAccumulator += wallDt * speed;
       engineMetrics.droppedSeconds += Math.max(0, elapsed - wallDt) * speed;
@@ -950,6 +955,7 @@
 
   function update(dt) {
     if (!(dt > 0) || !Number.isFinite(dt) || state.over || state.awaitingRevive || state.saveBlocked || state.gift || state.paused) return;
+    if (waitingForFirstBuild()) return;
     for (const group of [state.enemies, state.heroes, state.bullets]) {
       for (const entity of group) { entity._renderPrevX = entity.x; entity._renderPrevY = entity.y; }
     }
@@ -1844,14 +1850,17 @@
     let reason = "";
     if (!def) reason = "還沒選塔";
     else if (px < 0 || py < 0 || px >= W || py >= H) reason = "超出戰場";
-    else if (terrain && terrain.blocked) reason = terrain.reason;
-    else if (blocked.has(cellKey(cx, cy))) reason = "路徑上不能放";
+    else if (terrain && terrain.blocked) reason = terrain.kind === "path" ? "路上不能蓋，換個位置" : terrain.reason;
+    else if (blocked.has(cellKey(cx, cy))) reason = "路上不能蓋，換個位置";
     else if (state.towers.some((t) => t.cx === cx && t.cy === cy)) reason = "已有塔";
     else if (!reach.reachable) reason = "太遠打不到路徑";
-    else if (state.gold < def.cost) reason = "金幣不夠";
+    // Keep a valid but unaffordable site selectable. Never quote a price gap for blocked terrain.
+    const shortfall = !reason && def ? Math.max(0, Math.ceil(def.cost - state.gold)) : 0;
+    if (shortfall > 0) reason = "金幣不夠";
     return {
       ok: reason === "",
       reason,
+      shortfall,
       cx,
       cy,
       x: center.x,

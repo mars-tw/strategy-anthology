@@ -176,7 +176,7 @@ html.stage-battle .hero-drawer .mission-progress{font-size:14px;line-height:1.45
 #sHud .s-heroes button b{right:0;left:0;bottom:calc(-14*var(--u));width:max-content;margin:auto;min-width:calc(31*var(--u));padding-inline:4px;line-height:calc(16*var(--u));font-size:max(11px,calc(12*var(--u)))}
 #sHud.P .s-terrain{left:calc(59*var(--u) + var(--sal));top:calc(64*var(--u) + var(--sat));max-width:calc(112*var(--u));padding:4px 7px;transform:none}
 #sHud.P .s-tip{top:auto;bottom:calc(173*var(--u) + var(--sab));font-size:max(14px,calc(15*var(--u)));width:max-content;max-width:82vw;padding:6px 18px;line-height:1.25}
-#sHud.show-tip .s-guide,#sHud:has(.s-entrance:not([hidden])) .s-banner {visibility:hidden}
+#sHud.show-tip .s-guide,#sHud:has(.s-entrance:not([hidden]),.s-ok:not([hidden])) .s-banner {visibility:hidden}
 #sHud .s-special{margin-top:3px;line-height:1.35;color:#ffe7ae;font-size:clamp(13px,calc(14*var(--u)),18px)}
 #sHud .s-special strong{color:#ffce63}
 #sHud .s-sig-time{color:#8deed7}
@@ -199,3 +199,4 @@ html.stage-battle .hero-drawer .mission-progress{font-size:14px;line-height:1.45
 #sHud .build-balance{grid-column:1/-1;color:#fff4da;background:#1d1729f2;padding:6px 8px;border:1px solid #9f7950;border-radius:10px;text-align:center;line-height:1.35}
 #sHud .build-balance b,#sHud .build-balance small{display:block;font-size:max(14px,calc(15*var(--u)))}
 #sHud .build-balance small{color:#ffe190}
+#sHud .build-balance small:empty{display:none}

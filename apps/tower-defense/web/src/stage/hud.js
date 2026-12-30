@@ -217,11 +217,13 @@
     if(st.ghost?.recommended && S.selectedTowerType===id){st.ghost=null;tip("點發亮的地，選個塔位");return paint();}
     st.ghost = null; if (S.selectedTowerType === id) { T.cancelSelect(); return paint(); } T.selectTower(id); const c = T.config.TOWERS[id].cost; tip(S.gold < c ? `還差 ${c - S.gold} 金` : "點發亮的地，或直接拖過去"); paint(); }
   const cell = p => { const cx = Math.floor(p.x / 48), cy = Math.floor(p.y / 48); return { cx, cy, x: cx * 48 + 24, y: cy * 48 + 24 }; };
-  const nearCell = p => { const c = cell(p), T = TD(), ok = q => { const r = T.buildPreviewAt(q.x, q.y); return r.ok || r.reason === "金錢不足"; }; if (ok(c)) return c; let b = c, d = 34; for (const q of S.map.buildCells) { const k = Math.hypot(q.x - p.x, q.y - p.y); if (k < d && ok(q)) { d = k; b = { cx: q.cx, cy: q.cy, x: q.x, y: q.y }; } } return b; }; // 手指偏一點也算
+  const nearCell = p => { const c = cell(p), T = TD(), ok = q => { const r = T.buildPreviewAt(q.x, q.y); return r.ok || r.shortfall > 0; }; if (ok(c)) return c; let b = c, d = 34; for (const q of S.map.buildCells) { const k = Math.hypot(q.x - p.x, q.y - p.y); if (k < d && ok(q)) { d = k; b = { cx: q.cx, cy: q.cy, x: q.x, y: q.y }; } } return b; }; // 手指偏一點也算
   // Reuse operation evaluation on a projected tower list, never changing claims or paying on preview.
   function buildQuote(T,g,preview) {
     const price=preview.cost, held=Math.round(S.gold);
-    if(!preview.ok)return {line:preview.reason,change:"現有 "+held+" 金，還差 "+Math.max(0,price-held)+" 金"};
+    if (!preview.ok) {
+      return {line:preview.reason,change:preview.shortfall > 0 ? "現有 "+held+" 金，還差 "+preview.shortfall+" 金" : ""};
+    }
     const ops=window.TDOperations;
     let earned=0;
     if(ops && S.operations && !S.operationSaveErrorLogged){
@@ -253,9 +255,11 @@
   }
   function tap(e) {
     const T = TD(), p = G.toWorld(e.clientX, e.clientY); if (S.gift) return; if (actor && aiming) return commandAt(p); if (actor || chooser) {actor=chooser=null; return paint();} if (S.selectedTowerType) { const c = nearCell(p); if (st.ghost && st.ghost.cx === c.cx && st.ghost.cy === c.cy) {
-      if(st.ghost.recommended||st.ghost.waveChoice)return tip("這是預覽。按確認建造才扣金幣。");
+      const current = T.buildPreviewAt(c.x,c.y);
+      if (!current.ok) return tip(current.reason);
+      if (S.waitFirstTower || st.ghost.recommended || st.ghost.waveChoice) return tip("這是預覽。按確認建造才扣金幣。");
       return place();
-    } const q = T.buildPreviewAt(c.x, c.y); if (!q.ok && q.reason !== "金錢不足") { st.ghost = null; tip(q.reason); } else st.ghost = c; return paint(); }
+    } const q = T.buildPreviewAt(c.x, c.y); if (!q.ok && !q.shortfall) { st.ghost = null; tip(q.reason); } else st.ghost = c; return paint(); }
     if (S.pendingHero) { const id = S.heroes.find(h => h.uid === S.pendingHero)?.id, r = T.setHeroGuard(S.pendingHero, p.x, p.y); tip(r === "off" ? "不用守了，自己去找怪打" : r ? `${T.config.HEROES[id].name}守在這裡` : "這裡站不了人"); return paint(); }
     let b = null, d = 40; const hit = (x, y, h) => { const q = G.screenOf(x, y, h); return Math.hypot(q.x - e.clientX, q.y - e.clientY); }; for (const t of S.towers) { const k = Math.min(hit(t.x, t.y, .3), hit(t.x, t.y, 1.4)); if (k < d) { d = k; b = t; } } const g = Math.min(hit(S.goddess.x, S.goddess.y, .5), hit(S.goddess.x, S.goddess.y, 1.8)); let h = null; for (const q of S.heroes) { const k = Math.min(hit(q.x, q.y, .3), hit(q.x, q.y, 1.2)); if (k < d && k < 30) { d = k; h = q; } }
     if (h && !(b && d > 26)) { T.selectHeroGuard(h.uid); tip("點一下駐守位置"); return paint(); } if (b && d <= g) T.inspectTower(b.order); else if (g < 46) T.selectGoddess(); else T.cancelSelect(); paint();
@@ -273,7 +277,12 @@
     root.addEventListener("pointermove", e => {
       if (!drag || e.pointerId !== drag.pid) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.m && Math.hypot(dx, dy) > 12) { drag.m = drag.tw && Math.abs(dx) > -dy * 1.1 && cards.scrollWidth > cards.clientWidth + 4 ? 2 : 1; if (drag.m === 1) { if (drag.tw) { if (S.selectedTowerType !== drag.id) T.selectTower(drag.id); } else if (S.skillCooldowns[drag.id] > 0 || S.betweenWaves || T.isSkillLocked()) drag.m = 3; } }
       if (drag.m === 2) cards.scrollLeft = drag.sl - dx; else if (drag.m === 1) { const p = G.toWorld(e.clientX, e.clientY - (e.pointerType === "mouse" ? 0 : 52)); if (drag.tw) st.ghost = nearCell(p); else st.aim = { x: p.x, y: p.y, r: Math.min(220, T.config.SKILLS[drag.id].radius) }; } });
-    const end = e => { if (!drag || e.pointerId !== drag.pid) return; const d = drag; drag = null; d.el.classList.remove("press"); const aim = st.aim; st.aim = null; if (e.type === "pointercancel" || d.m > 1) return; if (!d.m) return d.tw ? pick(d.id) : useSkill(d.id); const back = e.clientY > $(".s-cards").getBoundingClientRect().top; if (d.tw) { const g = st.ghost, q = g && T.buildPreviewAt(g.x, g.y); if (!back && q && q.ok) place(); else { st.ghost = null; T.cancelSelect(); if (q && !back) tip(q.reason); } } else if (back) tip("先不放"); else if (aim) useSkill(d.id, aim); paint(); }; root.addEventListener("pointerup", end); root.addEventListener("pointercancel", end);
+    const end = e => { if (!drag || e.pointerId !== drag.pid) return; const d = drag; drag = null; d.el.classList.remove("press"); const aim = st.aim; st.aim = null; if (e.type === "pointercancel" || d.m > 1) {
+        if (d.tw && d.m === 1) { st.ghost = null; T.cancelSelect(); }
+        return paint();
+      } if (!d.m) return d.tw ? pick(d.id) : useSkill(d.id); const back = e.clientY > $(".s-cards").getBoundingClientRect().top; if (d.tw) { const g = st.ghost, q = g && T.buildPreviewAt(g.x, g.y); if (!back && q && (q.ok || q.shortfall > 0)) {
+        if (q.ok && !S.waitFirstTower) place();
+      } else { st.ghost = null; T.cancelSelect(); if (q && !back) tip(q.reason); } } else if (back) tip("先不放"); else if (aim) useSkill(d.id, aim); paint(); }; root.addEventListener("pointerup", end); root.addEventListener("pointercancel", end);
     $(".s-start").onclick = () => { const b = by("startBtn"); if (b.disabled) tip(b.textContent); else b.click(); T.cancelSelect(); paint(); }; $(".spd").onclick = () => { by(S.speed === 2 ? "speed1" : "speed2").click(); paint(); }; $(".aut").onclick = () => { by("autoBattle").click(); paint(); }; $(".s-pause").onclick = () => pause(true); $(".s-wave").onclick = () => drawer("intel"); $(".s-god").onclick = () => { S.selectedGoddess ? T.cancelSelect() : T.selectGoddess(); paint(); }; $(".s-ok .yes").onclick = place; $(".s-ok .no").onclick = () => { st.ghost = null; T.cancelSelect(); paint(); };
     $(".s-heroes").onclick = e => { const b = e.target.closest("[data-h]"); if (!b) return; if (b.dataset.h === "+") return drawer("hero"); if(actor?.uid===b.dataset.h){actor=null;aiming=false;}else orderHero(S.heroes.find(h=>h.uid===b.dataset.h)); paint(); };
     $(".s-sheet").onclick = e => { const b = e.target.closest("[data-a]"); if (!b) return; const a = b.dataset.a, w = S.selectedTower; if (a==="up" && w && !w.route){chooser=w;return paint();} if (a === "up") T.upgradeSelected(); else if (a === "sell") { if (sell !== w && (w.level >= 3 || refund(w) >= 90)) { sell = w; b.textContent = `真的拆？拿回 ${refund(w)}`; clearTimeout(sellT); sellT = setTimeout(() => { sell = null; sheetKey = ""; }, 2500); return; } sell = null; T.sellSelected(); } else if (a === "god") T.upgradeGoddess(); else if (a === "pri") { const o = Object.keys(T.TOWER_PRIORITIES); T.setTowerPriority(w, o[(o.indexOf(T.getTowerPriority(w)) + 1) % o.length]); } else T.cancelSelect(); sheetKey = ""; paint(); };
@@ -376,7 +385,7 @@
       const preview=T.buildPreviewAt(gh.x,gh.y), quote=buildQuote(T,gh,preview);
       set($(".build-balance b"),"text",quote.line);
       set($(".build-balance small"),"text",quote.change);
-      set($(".yes"),"text",preview.ok?"蓋"+T.config.TOWERS[S.selectedTowerType].name:"無法建造");
+      set($(".yes"),"text",preview.ok?"確認建造":"無法建造");
       $(".yes").disabled=!preview.ok;
       const half=ok.offsetWidth*.5+8, highest=$(".s-cards").getBoundingClientRect().top-ok.offsetHeight-6;
       set(ok,"left",Math.max(half,Math.min(innerWidth-half,at.x))+"px");
@@ -402,7 +411,7 @@
     const warn = by("waveWarning"); if (warn && warn.classList.contains("show") && warn._said !== warn.textContent) { warn._said = warn.textContent; tip(warn.textContent); }
   }
   // 第一場：一次一行，做到就消失
-  function guide() { const e = $(".s-guide"), first = S.stageId === 1 && !by("mhRoot") && S.guided; if (S.waitFirstTower && !S.guided) S.guided = true; let t = "", k = ""; if (first && !root.classList.contains('has-boss') && !S.over && !S.paused && !S.selectedTower && !S.selectedGoddess && !st.ghost && !window.TDJourney?.isAuto()) { if (S.waitFirstTower) { if (!S.selectedTowerType) { t = S.spawnQueue.length || S.enemies.some(alive) ? "怪來了！點弓箭塔" : "先蓋一座塔，守下一波"; k = "card"; } else t = st.ghost ? "按「蓋這裡」" : "點發亮的地"; } else if (S.wave === 1 && !S.betweenWaves && !S.skillCasts && S.enemies.filter(alive).length > 1) { t = S.heroes.some(h=>h.guest) ? "悟空來助陣了！點頭像放絕招" : "怪擠一起就放隕石"; k = S.heroes.some(h=>h.guest) ? "" : "skill"; } else if (S.wave === 1 && S.betweenWaves) t = S.towers.some(w=>!w.route && S.gold>=TD().upgradeCost(w)) ? "點塔選改建路線" : "準備好就按開戰"; }
+  function guide() { const e = $(".s-guide"), first = S.stageId === 1 && !by("mhRoot") && S.guided; if (S.waitFirstTower && !S.guided) S.guided = true; let t = "", k = ""; if (first && !root.classList.contains('has-boss') && !S.over && !S.paused && !S.selectedTower && !S.selectedGoddess && !st.ghost && !window.TDJourney?.isAuto()) { if (S.waitFirstTower) { if (!S.selectedTowerType) { t = S.spawnQueue.length || S.enemies.some(alive) ? "怪來了！點弓箭塔" : "先蓋一座塔，守下一波"; k = "card"; } else t = "點發亮的地"; } else if (S.wave === 1 && !S.betweenWaves && !S.skillCasts && S.enemies.filter(alive).length > 1) { t = S.heroes.some(h=>h.guest) ? "悟空來助陣了！點頭像放絕招" : "怪擠一起就放隕石"; k = S.heroes.some(h=>h.guest) ? "" : "skill"; } else if (S.wave === 1 && S.betweenWaves) t = S.towers.some(w=>!w.route && S.gold>=TD().upgradeCost(w)) ? "點塔選改建路線" : "準備好就按開戰"; }
     if(buildReceipt.get(S)?.wave===S.wave&&S.betweenWaves&&!S.paused&&!S.over&&!S.gift&&!S.selectedTowerType&&!S.selectedTower&&!S.selectedGoddess&&!actor&&!chooser&&!window.TDJourney?.isAuto()){
       t=buildReceipt.get(S).text;k="";
     }

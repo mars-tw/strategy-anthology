@@ -1,0 +1,170 @@
+name: Tower defense - iPhone first placement
+on:
+  push:
+    branches: [qa/gameplay-20261230]
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    if: github.repository == 'mars-tw/strategy-anthology' && github.event.repository.private == false
+    runs-on: macos-15
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: apps/tower-defense/web
+      - name: Build a temporary simulator harness for the open web app
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          mkdir PlacementCheck.app
+          cat > main.swift <<'SWIFT'
+          import UIKit
+          import WebKit
+
+          final class PlacementApp: UIResponder, UIApplicationDelegate, WKNavigationDelegate, WKScriptMessageHandler {
+            var window: UIWindow?
+            var view: WKWebView!
+            var done = false
+            func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+              let settings = WKWebViewConfiguration()
+              settings.websiteDataStore = .nonPersistent()
+              settings.userContentController.add(self, name: "result")
+              let win = UIWindow(frame: UIScreen.main.bounds)
+              let vc = UIViewController()
+              view = WKWebView(frame: win.bounds, configuration: settings)
+              view.navigationDelegate = self
+              view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+              vc.view.addSubview(view)
+              win.rootViewController = vc
+              window = win
+              win.makeKeyAndVisible()
+              view.load(URLRequest(url:URL(string:"http://127.0.0.1:18881/index.html?backend=2d")!))
+              return true
+            }
+            func finish(_ value:String) {
+              if done { return }
+              done = true
+              let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+              try! value.write(to:dir.appendingPathComponent("check.txt"),atomically:true,encoding:.utf8)
+            }
+            func userContentController(_ u:WKUserContentController,didReceive message:WKScriptMessage) {
+              guard message.frameInfo.isMainFrame, message.frameInfo.securityOrigin.host == "127.0.0.1" else { return }
+              finish(message.body as? String ?? "FAIL invalid result")
+            }
+            func webView(_ webView:WKWebView,didFailProvisionalNavigation navigation:WKNavigation!,withError error:Error) {
+              finish("FAIL loading local app: \(error.localizedDescription)")
+            }
+            func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+              let checks = #"""
+              (function(){
+                const report = msg => window.webkit.messageHandlers.result.postMessage(msg);
+                const require = (ok,what) => {if(!ok)throw Error(what)};
+                const start = Date.now();
+                const poll = setInterval(()=>{
+                  const el = q => document.querySelector(q);
+                  try{
+                    if(!(window.TD && window.TDStage?.st?.ready && window.TDHud && TD.state().waitFirstTower &&
+                         TDStage.st.ghost && el('.s-ok') && !el('.s-ok').hidden && !el('#mapLoadingOverlay.show'))){
+                      if(Date.now()-start>80000)throw Error('preview not ready: '+[!!window.TD,!!window.TDHud,!!window.TDStage?.st?.view,!!el('#mhRoot'),!!TDStage.st.ghost]);
+                      return;
+                    }
+                    clearInterval(poll);
+                    const s=TD.state(), place=TDStage.st.ghost, first=TD.buildPreviewAt(place.x,place.y);
+                    const confirm=el('.s-ok .yes'), cancel=el('.s-ok .no');
+                    require(first.ok && first.cost===50 && s.gold===220 && s.towers.length===0,'fresh preview');
+                    require(getComputedStyle(el('.s-banner')).visibility==='hidden','price covered by banner');
+                    for(const control of [confirm,cancel]){
+                      const box=control.getBoundingClientRect();
+                      require(box.height>=43.9 && box.width>=43.9,'small button');
+                      require(control.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)),'blocked confirm/cancel');
+                    }
+                    for(let i=0;i<120;i++)TD.debug.stepSimulation(1/30);
+                    const held=s.clock;
+                    for(let i=0;i<90;i++)TD.debug.stepSimulation(1/30);
+                    require(s.clock===held && s.goddess.hp===100,'opening wave moved before first placement');
+                    const path=[];
+                    for(let y=24;y<640;y+=48)for(let x=24;x<960;x+=48){
+                      const p=TD.buildPreviewAt(x,y);
+                      if(p.terrainKind==='path')path.push(p);
+                    }
+                    require(path.length && path.every(p=>!p.ok && !p.shortfall),'road reported as a price issue');
+                    cancel.click();
+                    require(!TDStage.st.ghost && s.gold===220 && s.towers.length===0,'cancel charged gold');
+                    s.gold=20;
+                    TD.selectTower('arrow');
+                    TDStage.st.ghost=place;
+                    TDHud.paint();
+                    const short=TD.buildPreviewAt(place.x,place.y);
+                    require(short.shortfall===30 && confirm.disabled,'missing 30 gold');
+                    require(el('.build-balance small').textContent.includes('30'),'visible shortfall');
+                    const languages=['zh-Hant','en','ja','ko','zh-Hans'];
+                    const menu=el('[data-play-language] select');
+                    const labels=[];
+                    for(const lang of languages){
+                      menu.value=lang;
+                      menu.dispatchEvent(new Event('change'));
+                      labels.push(PlayLocale.translate('確認建造'));
+                      require(PlayLocale.translate('升級')!==PlayLocale.translate('改建'),'upgrade and evolve are ambiguous');
+                    }
+                    require(new Set(labels).size===5 && labels[1]==='Confirm build','localization');
+                    s.gold=220;
+                    TDHud.paint();
+                    require(!confirm.disabled,'confirm disabled after restoring funds');
+                    confirm.click();
+                    require(s.gold===170 && s.towers.length===1 && !s.waitFirstTower,'must place and charge once');
+                    report('PASS iPhone WebKit: five languages, preview, road, grace period, cancel, shortage 30, 220 to 170, one tower');
+                  }catch(err){clearInterval(poll);report('FAIL '+String(err).slice(0,220));}
+                },250);
+                return true;
+              })()
+              """#
+              webView.evaluateJavaScript(checks) { _,error in
+                if let error = error { self.finish("FAIL JS: \(error.localizedDescription)") }
+              }
+            }
+          }
+          UIApplicationMain(CommandLine.argc,CommandLine.unsafeArgv,nil,NSStringFromClass(PlacementApp.self))
+          SWIFT
+          xcodebuild -version
+          xcrun --sdk iphonesimulator swiftc -swift-version 5 -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
+            -target "$(uname -m)-apple-ios16.0-simulator" main.swift -o PlacementCheck.app/PlacementCheck
+          python3 - <<'PY'
+          import plistlib,pathlib
+          d=dict(CFBundleIdentifier="org.example.tower.placementcheck",CFBundleName="PlacementCheck",
+                 CFBundleExecutable="PlacementCheck",CFBundleDisplayName="Placement Check",CFBundlePackageType="APPL",
+                 CFBundleVersion="1",CFBundleShortVersionString="1.0",CFBundleInfoDictionaryVersion="6.0",
+                 UIDeviceFamily=[1],MinimumOSVersion="16.0",LSRequiresIPhoneOS=True,UILaunchScreen={},
+                 NSAppTransportSecurity={"NSAllowsLocalNetworking":True})
+          pathlib.Path('PlacementCheck.app/Info.plist').write_bytes(plistlib.dumps(d))
+          PY
+          codesign --force --sign - PlacementCheck.app
+      - name: Verify first tower flow in iPhone Simulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          python3 -m http.server 18881 --bind 127.0.0.1 --directory "$GITHUB_WORKSPACE/apps/tower-defense/web" > local.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          device=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; rows=json.load(sys.stdin)["devices"]; print(next(d["udid"] for key in sorted(rows,reverse=True) if "iOS" in key for d in rows[key] if d["name"].startswith("iPhone") and d["isAvailable"]))')
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" PlacementCheck.app
+          bid=org.example.tower.placementcheck
+          folder=$(xcrun simctl get_app_container "$device" "$bid" data)
+          xcrun simctl launch "$device" "$bid"
+          for i in {1..135}; do
+            if [[ -f "$folder/Documents/check.txt" ]]; then
+              cat "$folder/Documents/check.txt"
+              echo
+              grep -q '^PASS iPhone WebKit: five languages' "$folder/Documents/check.txt"
+              cat "$folder/Documents/check.txt" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 1
+          done
+          tail -10 local.log
+          exit 1
