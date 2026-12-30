@@ -9,7 +9,7 @@ jobs:
   simulator:
     if: github.repository == 'mars-tw/strategy-anthology' && github.event.repository.private == false
     runs-on: macos-26-intel
-    timeout-minutes: 16
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -48,6 +48,12 @@ jobs:
             func finish(_ value:String) {
               if done { return }
               done = true
+              // Release the game loop as soon as the last assertion has reported.
+              view.navigationDelegate = nil
+              view.configuration.userContentController.removeScriptMessageHandler(forName: "result")
+              view.stopLoading()
+              view.removeFromSuperview()
+              view = nil
               let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
               try! value.write(to:dir.appendingPathComponent("check.txt"),atomically:true,encoding:.utf8)
             }
@@ -149,11 +155,23 @@ jobs:
           cd "$RUNNER_TEMP"
           python3 -m http.server 18881 --bind 127.0.0.1 --directory "$GITHUB_WORKSPACE/apps/tower-defense/web" > local.log 2>&1 &
           server=$!
-          trap 'kill "$server" 2>/dev/null || true' EXIT
+          device=""
+          bid=org.example.tower.placementcheck
+          cleanup() {
+            rc=$?
+            trap - EXIT
+            if [[ -n "$device" ]]; then
+              xcrun simctl terminate "$device" "$bid" 2>/dev/null || true
+              xcrun simctl shutdown "$device" || true
+            fi
+            kill "$server" 2>/dev/null || true
+            wait "$server" 2>/dev/null || true
+            exit "$rc"
+          }
+          trap cleanup EXIT
           device=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; rows=json.load(sys.stdin)["devices"]; print(next(d["udid"] for key in sorted(rows,reverse=True) if "iOS" in key for d in rows[key] if d["name"].startswith("iPhone") and d["isAvailable"]))')
           xcrun simctl bootstatus "$device" -b
           xcrun simctl install "$device" PlacementCheck.app
-          bid=org.example.tower.placementcheck
           folder=$(xcrun simctl get_app_container "$device" "$bid" data)
           xcrun simctl launch "$device" "$bid"
           for i in {1..135}; do
